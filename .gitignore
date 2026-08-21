@@ -1,0 +1,16 @@
+# Secrets — provider API keys live here, never in the repo or the database
+.env
+.env.*
+!.env.example
+
+# Python (eval harness)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node (router console)
+node_modules/
+
+# Local data
+*.log
