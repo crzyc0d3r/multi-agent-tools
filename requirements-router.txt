@@ -1,0 +1,7 @@
+# DATA PLANE only. No eval framework, no grader dependencies.
+fastapi==0.121.2
+uvicorn[standard]==0.38.0
+psycopg[binary,pool]==3.2.10
+httpx==0.28.1
+pydantic==2.12.4
+numpy==2.3.4

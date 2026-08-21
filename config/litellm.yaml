@@ -1,0 +1,33 @@
+# LiteLLM transport config. Deliberately thin: this is a TRANSPORT, and every
+# routing decision is made upstream by the router service.
+#
+# Models are registered in the DB (STORE_MODEL_IN_DB=True) by catalog sync rather
+# than listed here, so a new model does not require a config edit and a restart.
+
+general_settings:
+  # DOOR 6 default: OFF. On, this becomes a full prompt/response lake in Postgres,
+  # immediately in scope for retention policy, encryption, DSARs and breach
+  # exposure. The middle path (hash + selective harvest) lives in our own tables.
+  store_prompts_in_spend_logs: false
+  # §10: a spend-cap 429 with no retry-after must PAGE A HUMAN, never retry.
+  disable_retry_on_max_budget_exceeded: true
+
+litellm_settings:
+  drop_params: true
+  # NOTE (§10 trap): drop_params only drops unsupported OPENAI params. Anything
+  # non-OpenAI is forwarded upstream as an unvalidated kwarg, so a typo'd or
+  # provider-mismatched field fails SILENTLY rather than loudly. The router
+  # validates against endpoint.supported_params before it ever gets here.
+  set_verbose: false
+  # Required end-to-end or a streamed request is uncostable and silently absent
+  # from the index. §12 test #1 verifies this actually survives the proxy.
+  stream_options:
+    include_usage: true
+
+router_settings:
+  # Per-error-class policy (§10 taxonomy). Failover targets are chosen by OUR
+  # router, which annotates the graph with rate-limit BUCKET IDENTITY -- failing
+  # opus-4.8 over to opus-4.7 lands in the same bucket and is useless under load.
+  allowed_fails: 3
+  cooldown_time: 60
+  num_retries: 2

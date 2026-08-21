@@ -1,0 +1,190 @@
+# Switchboard -- one compose stack, two planes.
+#
+# The "adapter vs container vs proxy?" question, answered:
+#   PROXY is the interface. DOCKER is the packaging. ADAPTER is a layer inside.
+#
+# CONTROL PLANE (batch, hours, expensive):  harness, scheduler
+# DATA  PLANE   (online, milliseconds, cheap): router, transport
+# The two never share a latency budget. The router READS a precomputed index; it
+# never evaluates anything live.
+#
+# Every image tag is RESOLVED and pinned, verified 2026-08-21:
+#   pgvector/pgvector:0.8.6-pg18                 -> exists (Docker Hub tag list)
+#   ghcr.io/berriai/litellm-database:v1.97.0     -> manifest 200; latest stable
+#                                                   release, published 2026-08-16
+# Never :latest. Never main-stable -- it is deprecated with a removal target of
+# 2026-09-01, and the project bumps MINOR weekly.
+
+name: switchboard
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.6-pg18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-switchboard}
+      POSTGRES_USER: ${POSTGRES_USER:-switchboard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Deterministic collation so ORDER BY is stable across host locales.
+      POSTGRES_INITDB_ARGS: "--locale-provider=icu --icu-locale=en-US --encoding=UTF8"
+    # Migrations are applied by the `migrate` service, not by initdb: initdb
+    # scripts run once per volume and silently never run again after that.
+    volumes:
+      # PG18+ images place data in a major-version subdirectory and require the
+      # mount at /var/lib/postgresql, NOT .../data. Mounting the old path makes
+      # the container refuse to start outright (docker-library/postgres#1259).
+      - pgdata:/var/lib/postgresql
+      # Creates the SEPARATE litellm database. Runs once per volume, at initdb,
+      # before any service can connect -- see the file for why this is mandatory.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Host port is configurable and defaults OFF the common ones: 5432 and
+      # 5433 were both already claimed on the dev machine this was built on,
+      # and a squatting listener answers first with a confusing "role does not
+      # exist" rather than a connection refusal.
+      - "${POSTGRES_PORT:-5439}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-switchboard} -d ${POSTGRES_DB:-switchboard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Applies db/migrations/*.sql in lexical order, then exits. Idempotent.
+  migrate:
+    image: pgvector/pgvector:0.8.6-pg18
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - ./db:/db:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        psql -v ON_ERROR_STOP=1 -h db -U "$${PGUSER}" -d "$${PGDATABASE}"              -f /db/migrations/000_ledger.sql >/dev/null
+        for f in /db/migrations/*.sql; do
+          name=$$(basename "$${f}")
+          [ "$${name}" = "000_ledger.sql" ] && continue
+          sha=$$(sha256sum "$${f}" | cut -d" " -f1)
+          seen=$$(psql -h db -U "$${PGUSER}" -d "$${PGDATABASE}" -tAc             "SELECT sha256 FROM schema_migration WHERE filename='$${name}'")
+          if [ -n "$${seen}" ]; then
+            # A changed file that has already been applied is a mistake, not a
+            # migration: edit-in-place silently diverges every environment that
+            # applied the earlier version. Fail loudly and demand a new file.
+            [ "$${seen}" != "$${sha}" ] && {
+              echo "FATAL: $${name} already applied but its contents changed." >&2
+              echo "       Add a new migration instead of editing this one." >&2
+              exit 4; }
+            echo "-- skip $${name} (already applied)"
+            continue
+          fi
+          echo "-- applying $${name}"
+          # Single transaction per file: a failure half-way leaves nothing behind.
+          psql -v ON_ERROR_STOP=1 --single-transaction -h db -U "$${PGUSER}"                -d "$${PGDATABASE}" -f "$${f}"
+          psql -v ON_ERROR_STOP=1 -h db -U "$${PGUSER}" -d "$${PGDATABASE}" -c             "INSERT INTO schema_migration (filename, sha256) VALUES ('$${name}','$${sha}')" >/dev/null
+        done
+        echo "migrations complete"
+    env_file: [.env]
+    restart: "no"
+
+  # DATA PLANE -- normalization, virtual keys, per-error-class retry, budgets, and
+  # a spend-logs table. We take the DATA, not the code: no fork (the repo is mid
+  # Python->Rust migration, ships 24MB binary wheels, default branch isn't main).
+  transport:
+    image: ghcr.io/berriai/litellm-database:v1.97.0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      # A SEPARATE database. LiteLLM's Prisma migration owns the schema of
+      # whatever it is pointed at and will drop everything else in it.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-switchboard}:${POSTGRES_PASSWORD:?}@db:5432/litellm
+      # DOOR 3: encrypts provider credentials at rest and CANNOT BE ROTATED once
+      # models are added. Generated before the first model registration, never
+      # regenerated. See DECISIONS.md.
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?generate once, then never change -- Door 3}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?}
+      STORE_MODEL_IN_DB: "True"
+    env_file: [.env]
+    volumes:
+      - ./config/litellm.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4001"]
+    ports:
+      - "${TRANSPORT_PORT:-4001}:4001"
+    restart: unless-stopped
+
+  # DATA PLANE -- the decision layer, in FRONT of transport. Putting LiteLLM
+  # downstream means we proxy an already-OpenAI-shaped stream, which is how we
+  # skip writing provider stream state machines (the highest-risk path here).
+  router:
+    build: { context: ., dockerfile: docker/router.Dockerfile }
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      SWITCHBOARD_DSN: postgresql://${POSTGRES_USER:-switchboard}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-switchboard}
+      TRANSPORT_BASE_URL: http://transport:4001
+      TRANSPORT_API_KEY: ${LITELLM_MASTER_KEY:?}
+    env_file: [.env]
+    ports:
+      - "${ROUTER_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:4000/health').status==200 else 1)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # CONTROL PLANE -- inspect_ai worker. Batch-first; nothing here is
+  # latency-sensitive, and the Batch API is a flat 50% that stacks with caching.
+  # SANDBOXED: every eval framework executes arbitrary grader code, so this must
+  # not run on the host holding a dozen provider keys with live money attached.
+  harness:
+    build: { context: ., dockerfile: docker/harness.Dockerfile }
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      SWITCHBOARD_DSN: postgresql://${POSTGRES_USER:-switchboard}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-switchboard}
+      TRANSPORT_BASE_URL: http://transport:4001
+      # SEPARATE virtual key from production. Eval and prod traffic share the same
+      # org-level rate limit; without this the harness DoSes our own router.
+      TRANSPORT_API_KEY: ${LITELLM_EVAL_KEY:?separate key for eval traffic}
+    env_file: [.env]
+    # No published ports: the control plane is not reachable from outside.
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    restart: unless-stopped
+    profiles: ["control"]
+
+  # CONTROL PLANE -- daily smoke (~5% of grid), weekly full sweep, deep suite on
+  # catalog discovery of a new model. Also rolls partitions forward: Postgres
+  # creates none automatically and an unmatched insert is a HARD ERROR.
+  scheduler:
+    build: { context: ., dockerfile: docker/harness.Dockerfile }
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      SWITCHBOARD_DSN: postgresql://${POSTGRES_USER:-switchboard}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-switchboard}
+    env_file: [.env]
+    command: ["python", "-m", "switchboard.scheduler.jobs"]
+    restart: unless-stopped
+    profiles: ["control"]
+
+  # Becomes MANDATORY the moment there is more than one router replica: session
+  # pins and explore budgets are per-process state until then.
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    restart: unless-stopped
+    profiles: ["scale"]
+
+volumes:
+  pgdata:
+  redisdata:
+
+# Provider keys live in .env / a secret manager. NEVER in the database.
