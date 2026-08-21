@@ -153,10 +153,13 @@ services:
       # org-level rate limit; without this the harness DoSes our own router.
       TRANSPORT_API_KEY: ${LITELLM_EVAL_KEY:?separate key for eval traffic}
     env_file: [.env]
+    # A sweep is a one-shot job that is MEANT to exit. `restart: unless-stopped`
+    # would turn every completed run -- and every refusal to dispatch -- into a
+    # crash loop. Invoke it explicitly: docker compose run --rm harness
+    restart: "no"
     # No published ports: the control plane is not reachable from outside.
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
-    restart: unless-stopped
     profiles: ["control"]
 
   # CONTROL PLANE -- daily smoke (~5% of grid), weekly full sweep, deep suite on

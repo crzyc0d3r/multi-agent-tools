@@ -131,6 +131,18 @@ brand-new model lands. The prior for a cell now **excludes that cell** and falls
 back to the task-wide pool (family → task → global). Same cell after the fix:
 1.0000 → 0.8367, while well-sampled cells move by under a point.
 
+**Dependency pins were invented, not resolved.** `pandas==2.3.4` does not exist
+(2.3.3, then 3.0.0), and the harness image failed to build on it. Every pin in
+`requirements-*.txt` is now resolved against PyPI and **both images have actually
+been built** — the README quickstart is a command that has been run, not one that
+looks plausible.
+
+**The harness is a one-shot job, not a daemon.** Its Dockerfile CMD pointed at a
+module that did not exist, and `restart: unless-stopped` would have turned every
+completed run — and every refusal to dispatch — into a silent crash loop behind
+the `control` profile. It is now `restart: "no"` and invoked explicitly with
+`docker compose run --rm harness`.
+
 ## Smaller calls
 
 **Risk is z-scored like everything else.** The plan's pseudocode leaves the risk

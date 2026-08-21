@@ -19,7 +19,7 @@ live data contradicted the plan.
 |---|---|
 | **P0** skeleton and catalog | **built and running** |
 | **P2** index and router | **built and running** |
-| **P1** evidence | code built; graders, outcome attribution, cost pre-flight and the fit pipeline all verified offline. **The live sweep has never run — it needs provider keys and real spend.** |
+| **P1** evidence | plan, cost pre-flight, caps, kill switch, graders, outcome attribution, the `samples_df()` → `attempt` writer and the fit pipeline are built and tested. **Dispatch is not implemented and the live sweep has never run** — it needs provider keys and real spend. |
 | **P3** proof and feedback | schema and harvest path only |
 | **P4** cascade and learned routing | cascade implemented and tested; the learned router needs 1,000–2,000 scored rows per domain that do not exist yet |
 | **P5** optional surfaces | not built |
@@ -75,6 +75,7 @@ Measured on 2026-08-21:
 | Prices confirmed by two sources | 34 (621 awaiting corroboration) |
 | ZDR endpoints | 75 |
 | Raw / summary / no chain-of-thought | 136 / 327 / 195 |
+| Registry gaps filled / conflicts reported | 156 / 110 |
 
 With an empty index the router still routes correctly off the hand-written static
 tier table — that is the primary path, and the index only *overrides* it where a
@@ -122,15 +123,33 @@ p50 3.77ms   p95 6.15ms   p99 7.01ms   max 7.34ms
 python -m pytest tests/ -q
 ```
 
-120 tests, no database and no network required. They cover the parts where a
+131 tests, no database and no network required. They cover the parts where a
 mistake is *silent* rather than loud: the four pricing shapes, lane feasibility,
 the winner's-curse gate, the tie rule, bootstrap-over-items, the outcome
 taxonomy, and grader validation.
 
+What a sweep would cost, from the harness's own pre-flight (658 endpoints, 5% smoke,
+k=3): **124,362 calls, $38.11** — and the Batch API accounts for exactly half of the
+untaken cost, which is the plan's "skipping it doubles everything", quantified:
+
+```bash
+docker compose run --rm harness
+```
+
 ## Not verified
 
-- **No live sweep has run.** No provider keys were available, so `attempt` has
-  only synthetic rows and no cell reflects a real model's quality.
+- **No live sweep has run, and dispatch is not implemented.** No provider keys
+  were available, so `attempt` holds only synthetic rows and no cell reflects a
+  real model's quality. `switchboard/harness/run.py` raises rather than
+  pretending — a harness that appears to run and writes nothing is worse than one
+  that refuses.
+- **No probe has ever been sent, so no endpoint has a T0 baseline** (Door 4). The
+  probe set is sealed and the scheduler reports all 658 endpoints as missing an
+  origin; until that is filled, any drift figure would be a rate with no start
+  point.
+- **`compat_probe` and `endpoint.live_surfaces` have no writer.** Section 12's
+  surface-deprecation probe — the one that would catch xAI retiring
+  `/v1/chat/completions` — is schema only.
 - **The Anthropic and OpenAI catalog parsers are unverified** against a live
   response — written against documented shapes and marked as such in the source.
 - **Every `switchboard/harness/` module is unexercised against a real provider.**

@@ -20,6 +20,7 @@ from decimal import Decimal
 from typing import Iterable
 
 from switchboard import db
+from switchboard.catalog import registry as registry_mod
 from switchboard.catalog.sources import PARSERS, ParsedEndpoint, RawCatalog, fetch_all
 
 # Tier assignment is a routing prior, not a marketing label: it is the shrinkage
@@ -220,6 +221,20 @@ def sync(include_authenticated: bool = True) -> dict:
             continue
         parsed.extend(rows)
         stats["sources"][raw.source] = len(rows)
+
+    # Decision #4: reconcile against the vendored, SHA-pinned LiteLLM registry.
+    # It FILLS GAPS -- most of the OpenAI rows, whose /v1/models carries no
+    # capability data at all -- and never overwrites a live poll. A rising
+    # conflict count is the signal that the pinned SHA has gone stale.
+    try:
+        reg = registry_mod.load()
+        stats["registry"] = registry_mod.reconcile_all(parsed, reg)
+        stats["registry"]["sha256"] = reg.sha256[:12]
+        stats["registry"]["entries"] = reg.n
+    except (OSError, ValueError) as exc:
+        # A missing or re-pinned registry narrows the catalog; it must not lose
+        # the poll that already succeeded.
+        stats["errors"].append(f"registry: {exc}")
 
     agree = _corroboration_map(parsed)
 

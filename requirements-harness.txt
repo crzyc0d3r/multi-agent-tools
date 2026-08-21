@@ -1,13 +1,15 @@
 # CONTROL PLANE. inspect_ai is Decision #1: the only candidate with a documented
 # row-per-attempt dataframe (samples_df()) carrying a join key straight into SQL,
 # AND in-flight retry (--max-retries + --attempt-timeout).
-inspect-ai==0.3.153
-psycopg[binary,pool]==3.2.10
+#
+# Every pin below was RESOLVED against PyPI on 2026-08-21 and built, not guessed.
+inspect-ai==0.3.260
+psycopg[binary,pool]==3.3.4
 httpx==0.28.1
-numpy==2.3.4
-scipy==1.16.3
-pandas==2.3.4
-# §6 library order is a LICENCE decision more than a performance one:
+numpy==2.5.2
+scipy==1.18.0
+pandas==3.0.5
+# Section 6 library order is a LICENCE decision more than a performance one:
 # NetworkX (BSD-3) first. NetworKit (MIT, C++ core) only for an algorithm that
 # gets slow. igraph / graph-tool / leidenalg are GPL/LGPL/GPL -- route past legal.
-networkx==3.5
+networkx==3.6.1
