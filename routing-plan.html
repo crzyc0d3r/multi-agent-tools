@@ -1,0 +1,1101 @@
+<title>Switchboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+:root{
+  --paper:#F1F3F0; --surface:#FAFBF9; --sunken:#E7EAE5;
+  --ink:#14191C; --ink-2:#3B474B; --muted:#5E6B70;
+  --rule:#D6DCD5; --rule-2:#C2CBC0;
+  --accent:#0C6E63; --accent-soft:#DDEAE7; --accent-ink:#075048;
+  --warm:#B35A17; --warm-soft:#F4E5D7;
+  --ok:#2C6E49; --warn:#8A6414; --crit:#9E3326;
+  --shadow:0 1px 2px rgba(20,25,28,.05), 0 6px 20px -12px rgba(20,25,28,.22);
+  --measure:66ch;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1315; --surface:#151C1F; --sunken:#0A0F11;
+    --ink:#E3E9E6; --ink-2:#B6C2C0; --muted:#8B9A9C;
+    --rule:#26312F; --rule-2:#33403D;
+    --accent:#42B7A6; --accent-soft:#0E2A28; --accent-ink:#6ED0C0;
+    --warm:#E09553; --warm-soft:#2C1E12;
+    --ok:#5FB585; --warn:#D2A44A; --crit:#E0705F;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 24px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1315; --surface:#151C1F; --sunken:#0A0F11;
+  --ink:#E3E9E6; --ink-2:#B6C2C0; --muted:#8B9A9C;
+  --rule:#26312F; --rule-2:#33403D;
+  --accent:#42B7A6; --accent-soft:#0E2A28; --accent-ink:#6ED0C0;
+  --warm:#E09553; --warm-soft:#2C1E12;
+  --ok:#5FB585; --warn:#D2A44A; --crit:#E0705F;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 24px -14px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size:17px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 28px 120px}
+.col{max-width:var(--measure)}
+
+h1,h2,h3,h4,.lane,.eyebrow,.tag,th{font-family:Archivo, "Helvetica Neue", Arial, sans-serif}
+h1{font-size:clamp(2.4rem,5.4vw,3.5rem); font-weight:700; line-height:1.02; letter-spacing:-.025em; margin:0 0 .4em; text-wrap:balance}
+h2{font-size:clamp(1.5rem,2.9vw,1.95rem); font-weight:600; letter-spacing:-.015em; line-height:1.15; margin:0; text-wrap:balance}
+h3{font-size:1.16rem; font-weight:600; letter-spacing:-.008em; margin:2.4em 0 .5em; text-wrap:balance}
+h4{font-size:.94rem; font-weight:600; margin:1.9em 0 .35em; letter-spacing:.005em}
+p{margin:0 0 1.05em}
+a{color:var(--accent-ink); text-underline-offset:2px; text-decoration-thickness:.06em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:2px}
+
+.eyebrow{
+  font-size:.7rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 .9em;
+}
+
+/* ---- hero ---- */
+header.hero{padding:74px 0 42px; border-bottom:1px solid var(--rule)}
+.lede{font-size:1.22rem; line-height:1.55; color:var(--ink-2); max-width:60ch; margin:0 0 1.4em}
+.lede strong{color:var(--ink); font-weight:600}
+.meta{
+  font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.74rem;
+  color:var(--muted); letter-spacing:.02em; display:flex; flex-wrap:wrap; gap:.5em 1.6em;
+  padding-top:.6em; border-top:1px solid var(--rule);
+}
+
+/* ---- section frame ---- */
+section{padding:56px 0 8px; border-bottom:1px solid var(--rule)}
+.shead{display:flex; gap:1.1rem; align-items:baseline; margin-bottom:1.5em}
+.snum{
+  font-family:"IBM Plex Mono", monospace; font-size:.78rem; font-weight:600;
+  color:var(--accent); flex:none; padding-top:.35em; letter-spacing:.04em;
+}
+
+/* ---- callouts ---- */
+.verdict{
+  background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--accent);
+  border-radius:3px; padding:1.05em 1.25em; margin:1.6em 0; box-shadow:var(--shadow);
+}
+.verdict .tag{
+  font-size:.66rem; font-weight:600; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--accent); display:block; margin-bottom:.4em;
+}
+.verdict p:last-child{margin-bottom:0}
+.door{border-left-color:var(--warm)}
+.door .tag{color:var(--warm)}
+
+/* ---- tables ---- */
+.scroll{overflow-x:auto; margin:1.6em 0; border:1px solid var(--rule); border-radius:3px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.85rem; min-width:560px}
+th{
+  text-align:left; font-size:.68rem; font-weight:600; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--muted); padding:.85em 1em; border-bottom:1px solid var(--rule-2); white-space:nowrap;
+  background:var(--sunken);
+}
+td{padding:.78em 1em; border-bottom:1px solid var(--rule); vertical-align:top; line-height:1.48}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; font-size:.8rem}
+td code{font-size:.79rem}
+.pick{color:var(--accent); font-weight:600}
+.no{color:var(--muted)}
+
+/* ---- code ---- */
+pre{
+  background:var(--sunken); border:1px solid var(--rule); border-radius:3px;
+  padding:1.1em 1.25em; overflow-x:auto; margin:1.5em 0; line-height:1.55;
+}
+pre code{font-size:.775rem}
+code{font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.855em}
+:not(pre) > code{background:var(--sunken); border:1px solid var(--rule); padding:.08em .38em; border-radius:2px; overflow-wrap:anywhere}
+pre .c{color:var(--muted)}
+pre .k{color:var(--accent-ink); font-weight:500}
+pre .w{color:var(--warm)}
+
+/* ---- lists ---- */
+ul,ol{margin:0 0 1.1em; padding-left:1.3em}
+li{margin-bottom:.42em}
+li::marker{color:var(--muted)}
+ul.tight li{margin-bottom:.2em}
+
+/* ---- phase blocks ---- */
+.phase{
+  display:grid; grid-template-columns:auto 1fr; gap:0 1.5rem;
+  padding:1.5em 0; border-top:1px solid var(--rule);
+}
+.phase:first-of-type{border-top:none}
+.phase > div{min-width:0}
+.pid{
+  font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:.95rem;
+  color:var(--accent); background:var(--accent-soft); border-radius:3px;
+  padding:.3em .55em; height:fit-content; letter-spacing:.02em;
+}
+.phase h3{margin:.1em 0 .3em; font-size:1.05rem}
+.ships{
+  font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--muted);
+  margin-top:.7em; padding-top:.6em; border-top:1px dashed var(--rule-2);
+}
+.ships b{color:var(--ink-2); font-weight:500}
+
+/* ---- figure ---- */
+figure{margin:2em 0}
+figure svg{display:block; width:100%; height:auto; max-width:100%; color:var(--ink-2)}
+figcaption{
+  font-size:.82rem; color:var(--muted); margin-top:.9em; max-width:64ch; line-height:1.5;
+}
+.svgwrap{overflow-x:auto; background:var(--surface); border:1px solid var(--rule); border-radius:3px; padding:20px}
+svg text{font-family:Archivo, Arial, sans-serif}
+svg .bx{fill:var(--surface); stroke:currentColor; stroke-width:1.1}
+svg .lbl{fill:var(--ink); font-size:12.5px; font-weight:600}
+svg .sub{fill:var(--muted); font-size:10.5px; font-weight:500}
+svg .arw{stroke:currentColor; stroke-width:1.1; fill:none}
+svg .lane{fill:var(--muted); font-size:10px; font-weight:600; letter-spacing:.13em}
+svg .idx{fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.6}
+svg .idxt{fill:var(--accent-ink); font-size:13px; font-weight:700; letter-spacing:.02em}
+svg .aA{stroke:var(--accent); stroke-width:1.7; fill:none}
+svg .aW{stroke:var(--warm); stroke-width:1.5; fill:none; stroke-dasharray:5 4}
+svg .tA{fill:var(--accent-ink); font-size:10.5px; font-weight:600}
+svg .tW{fill:var(--warm); font-size:10.5px; font-weight:600}
+
+/* ---- misc ---- */
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(268px,1fr)); gap:1.5rem 2.2rem; margin:1.5em 0}
+.two h4{margin-top:0}
+details{border:1px solid var(--rule); border-radius:3px; padding:.8em 1.1em; margin:1.3em 0; background:var(--surface)}
+summary{cursor:pointer; font-family:Archivo,sans-serif; font-weight:600; font-size:.9rem}
+details[open] summary{margin-bottom:.8em; padding-bottom:.6em; border-bottom:1px solid var(--rule)}
+.src{font-size:.78rem; color:var(--muted); font-style:italic}
+hr.soft{border:none; border-top:1px solid var(--rule); margin:2.2em 0}
+.kicker{font-weight:600; color:var(--ink)}
+footer{padding:48px 0 0; color:var(--muted); font-size:.84rem}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Implementation plan &middot; multi-agent-tools</p>
+  <h1>Switchboard</h1>
+  <p class="lede">A self-hosted system that continuously measures what every major model is actually good at, keeps that in a live index, and routes each request to the model most likely to answer it well — <strong>at the lowest cost that still clears the quality bar.</strong></p>
+  <p class="lede" style="font-size:1.05rem">Your question was "adapter, Docker container, or proxy?" That's a false choice, and resolving it is the first design decision: <strong>the proxy is the interface, Docker is the packaging, the adapter is a layer inside.</strong> One compose stack, two planes.</p>
+  <div class="meta">
+    <span>Researched 2026-08-21</span>
+    <span>549 findings · ~96% primary-source</span>
+    <span>Target: E:\code\multi-agent-tools</span>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section id="shape">
+<div class="shead"><span class="snum">01</span><h2>The shape of the thing</h2></div>
+<div class="col">
+<p>Everything in this plan hangs off one asymmetry: <span class="kicker">evidence is slow and expensive to gather; routing decisions must happen in milliseconds for a fraction of a cent.</span> If you don't split the system along that line, you end up with one of the two classic failures — an LLM judge sitting on the hot path (which defeats the point), or a hardcoded routing table (which defeats the "constantly updated" part).</p>
+<p>So: a <strong>control plane</strong> that runs on a schedule and produces evidence, and a <strong>data plane</strong> that reads the resulting index and serves traffic. The edge that matters most is the one going back the other way — production outcomes becoming new test cases. That return path is what keeps the index describing your traffic instead of somebody's leaderboard.</p>
+</div>
+
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 880 530" role="img" aria-label="Two-plane architecture: a batch control plane produces an index from evaluation evidence; an online data plane reads that index to route each request; production outcomes feed back as new test cases.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+    </marker>
+    <marker id="arW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--warm)"/>
+    </marker>
+  </defs>
+
+  <text class="lane" x="52" y="34">CONTROL PLANE — BATCH, HOURS, EXPENSIVE</text>
+  <line x1="52" y1="44" x2="828" y2="44" stroke="currentColor" stroke-width=".5" opacity=".35"/>
+
+  <g class="bx"><rect x="52" y="62" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="122" y="86" text-anchor="middle">Catalog sync</text>
+  <text class="sub" x="122" y="103" text-anchor="middle">prices · caps · new IDs</text>
+
+  <g class="bx"><rect x="217" y="62" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="287" y="86" text-anchor="middle">Test suite</text>
+  <text class="sub" x="287" y="103" text-anchor="middle">frozen + rolling split</text>
+
+  <g class="bx"><rect x="382" y="62" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="452" y="86" text-anchor="middle">Harness</text>
+  <text class="sub" x="452" y="103" text-anchor="middle">inspect_ai · k samples</text>
+
+  <g class="bx"><rect x="547" y="62" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="617" y="86" text-anchor="middle">attempt rows</text>
+  <text class="sub" x="617" y="103" text-anchor="middle">raw, per-item, kept</text>
+
+  <g class="bx"><rect x="712" y="62" width="116" height="58" rx="3"/></g>
+  <text class="lbl" x="770" y="86" text-anchor="middle">Fit + CIs</text>
+  <text class="sub" x="770" y="103" text-anchor="middle">shrunk, bootstrap</text>
+
+  <path class="arw" marker-end="url(#ar)" d="M192,91 H213"/>
+  <path class="arw" marker-end="url(#ar)" d="M357,91 H378"/>
+  <path class="arw" marker-end="url(#ar)" d="M522,91 H543"/>
+  <path class="arw" marker-end="url(#ar)" d="M687,91 H708"/>
+
+  <path class="aA" marker-end="url(#arA)" d="M770,120 V152 H660 V178"/>
+  <text class="tA" x="756" y="143" text-anchor="end">writes a new versioned fit</text>
+
+  <g class="idx"><rect x="248" y="182" width="400" height="70" rx="3"/></g>
+  <text class="idxt" x="448" y="211" text-anchor="middle">THE INDEX</text>
+  <text class="sub" x="448" y="231" text-anchor="middle">(model × provider × endpoint) × task × difficulty</text>
+  <text class="sub" x="448" y="245" text-anchor="middle">quality ± CI · cost/task · p95 · schema-ok · refusal</text>
+
+  <path class="aA" marker-end="url(#arA)" d="M448,252 V330"/>
+  <text class="tA" x="458" y="284">read-only lookup</text>
+  <text class="tA" x="458" y="299">p50 &lt; 25 ms, no model call</text>
+
+  <text class="lane" x="52" y="300">DATA PLANE — ONLINE, MILLISECONDS, CHEAP</text>
+  <line x1="52" y1="310" x2="828" y2="310" stroke="currentColor" stroke-width=".5" opacity=".35"/>
+
+  <g class="bx"><rect x="52" y="330" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="122" y="354" text-anchor="middle">model: "auto"</text>
+  <text class="sub" x="122" y="371" text-anchor="middle">OpenAI-compatible</text>
+
+  <g class="bx"><rect x="217" y="330" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="287" y="354" text-anchor="middle">Classify</text>
+  <text class="sub" x="287" y="371" text-anchor="middle">local kNN, no tokens</text>
+
+  <g class="bx"><rect x="382" y="330" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="452" y="354" text-anchor="middle">Filter + score</text>
+  <text class="sub" x="452" y="371" text-anchor="middle">constraints, then rank</text>
+
+  <g class="bx"><rect x="547" y="330" width="140" height="58" rx="3"/></g>
+  <text class="lbl" x="617" y="354" text-anchor="middle">Transport</text>
+  <text class="sub" x="617" y="371" text-anchor="middle">2 lanes · keys · spend</text>
+
+  <g class="bx"><rect x="712" y="330" width="116" height="58" rx="3"/></g>
+  <text class="lbl" x="770" y="354" text-anchor="middle">Provider</text>
+  <text class="sub" x="770" y="371" text-anchor="middle">any of ~20</text>
+
+  <path class="arw" marker-end="url(#ar)" d="M192,359 H213"/>
+  <path class="arw" marker-end="url(#ar)" d="M357,359 H378"/>
+  <path class="arw" marker-end="url(#ar)" d="M522,359 H543"/>
+  <path class="arw" marker-end="url(#ar)" d="M687,359 H708"/>
+
+  <path class="aW" marker-end="url(#arW)" d="M770,388 V486 H30 V140 H287 V126"/>
+  <text class="tW" x="430" y="475" text-anchor="middle">harvests failures and hard requests into new test cases &mdash; the flywheel</text>
+</svg>
+</div>
+<figcaption>The two planes never share a latency budget. The teal path is the only coupling that matters at request time: the router <em>reads</em> a precomputed index, it never evaluates anything live. The amber return path is what stops the index going stale — and it is the only eval set on earth that is provably not in anyone's training data.</figcaption>
+</figure>
+
+<div class="verdict">
+<span class="tag">Verdict — packaging</span>
+<p>One <code>docker compose</code> stack: Postgres 18, a transport gateway, a harness worker, a scheduler, the router service, and a console. The "proxy vs adapter vs container" question dissolves — you are building a proxy, shipping it in containers, and the adapters are internal modules.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="decisions">
+<div class="shead"><span class="snum">02</span><h2>Ten decisions, settled</h2></div>
+<div class="col">
+<p>These were researched against primary sources on 2026-08-21 rather than recalled. Where a choice is close, the losing option and the reason it lost are recorded — you'll want that when someone asks in six months.</p>
+</div>
+
+<div class="scroll">
+<table>
+<thead><tr><th>#</th><th>Decision</th><th>Choice</th><th>Why this and not the alternative</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Eval runner</td><td class="pick">inspect_ai (MIT, UK AISI)</td><td>Only candidate with a documented row-per-attempt dataframe (<code>samples_df()</code>) carrying a join key straight into SQL, <em>and</em> in-flight retry (<code>--max-retries</code> + <code>--attempt-timeout</code>). promptfoo's retry is post-hoc re-running of errored rows — a cleanup tool, not what an unattended 3&nbsp;a.m. run against rate-limited providers needs. Braintrust fails self-hosting outright (control plane stays theirs). OpenAI Evals last pushed 2026-04-14 with a banner steering you to their dashboard.</td></tr>
+<tr><td class="num">2</td><td>Transport</td><td class="pick">LiteLLM proxy, pinned tag</td><td>Buys provider normalization, virtual keys, per-error-class retry policy, budgets, and a spend-logs table for free. You are <em>not</em> forking it — the repo is mid Python→Rust migration, ships 24&nbsp;MB binary wheels, and its default branch isn't even <code>main</code>. Take the data, not the code.</td></tr>
+<tr><td class="num">3</td><td>Router</td><td class="pick">Your own FastAPI service, in front</td><td>The decision layer is ~2 weeks of code you'll fully understand. Putting LiteLLM <em>downstream</em> means your router proxies an already-OpenAI-shaped stream, so you skip writing provider stream state machines — the highest-risk code path in this whole build. <span class="no">This holds for Lane A only; see the lane contract below.</span></td></tr>
+<tr><td class="num">4</td><td>Capability registry</td><td class="pick">Vendor LiteLLM's JSON, pin the SHA</td><td><code>model_prices_and_context_window.json</code> is MIT, standalone, 3,111 model entries with 36 <code>supports_*</code> flags and full tiered/cached pricing. This is the asset that costs a year to rebuild. Consume it without adopting the dependency.</td></tr>
+<tr><td class="num">5</td><td>Catalog discovery</td><td class="pick">Poll public endpoints, cross-check</td><td>OpenRouter's <code>/api/v1/models</code> (422 rows) and Vercel's <code>ai-gateway.vercel.sh/v1/models</code> (351 rows) are both <em>unauthenticated</em> and carry real per-token prices. Zero credentials, zero key management. Anthropic's <code>/v1/models</code> adds a genuine capabilities object; OpenAI's carries almost nothing.</td></tr>
+<tr><td class="num">6</td><td>Database</td><td class="pick">Postgres 18 + pgvector, partitioned</td><td>Skip TimescaleDB. Every feature you'd adopt it for — continuous aggregates, compression, retention, job scheduling — is under the Timescale License, not Apache&nbsp;2. Plain declarative partitioning plus a BRIN index handles this volume. (The two <em>do</em> coexist on PG&nbsp;18 if you change your mind; Timescale's own HA image ships pgvector.)</td></tr>
+<tr><td class="num">7</td><td>Index method</td><td class="pick">IRT sigmoid fit, bootstrap CIs</td><td>Don't invent this. Epoch AI's Capabilities Index publishes the exact method — <code>performance = sigmoid(discrimination × (capability − difficulty))</code>, uncertainty from bootstrap resampling — plus <a href="https://github.com/epoch-research/eci-public">open code</a> and <a href="https://epoch.ai/benchmarks/use-this-data">CC-BY item-level data</a>. It also lets you compare models that were never evaluated on the same benchmark.</td></tr>
+<tr><td class="num">8</td><td>Router v1</td><td class="pick">Retrieval over the outcome log</td><td>RouteLLM is dead code (last commit 2024-08-10). Its <em>metrics</em> transfer — adopt PGR / CPT(x) / APGR as acceptance criteria — its code does not. A VDAR-Router-style retrieval policy needs <strong>zero</strong> training rows, only a growing log. Train a matrix-factorization router later, off <a href="https://github.com/ulab-uiuc/LLMRouter">LLMRouter</a> (MIT, maintained).</td></tr>
+<tr><td class="num">9</td><td>Seed data</td><td class="pick">RouterBench + Epoch, day one</td><td><a href="https://huggingface.co/datasets/withmartian/routerbench">RouterBench</a> is 30k+ prompts × 11 models = 405k rows of (prompt, response, cost, correctness) — literally your schema. You have a working index before labeling a single query of your own. <span class="no">(Ships as pickles; convert in a sandbox.)</span></td></tr>
+<tr><td class="num">10</td><td>Agent surface</td><td class="pick">OpenAI-compatible endpoint</td><td>Every existing client works with a base-URL change, and <code>model</code> becomes the routing directive. <strong>Do not</strong> expose this as an MCP server — MCP Sampling was deprecated in protocol revision 2026-07-28 (SEP-2577), with the spec telling implementers to call provider APIs directly. The live direction is the inverse: make the router an MCP <em>host</em>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="verdict">
+<span class="tag">The transport decision that has teeth</span>
+<p><strong>You need two lanes, not one.</strong> On Vercel's Chat Completions surface, <code>reasoning.max_tokens</code> is rejected with a 400 for Claude Opus 4.7+ and Claude 5, and <code>reasoning.effort</code> returns nothing — because adaptive thinking lives in Anthropic's <code>output_config</code>, which that surface doesn't reach. A proxy that normalizes everything to <code>/v1/chat/completions</code> <em>cannot drive extended thinking on current Claude at all.</em> Lane A is normalized Chat Completions for cross-provider comparability; Lane B is provider pass-through (<code>/anthropic/v1/messages</code>) for anything that must exercise a native feature verbatim. LiteLLM keeps virtual keys, cost tracking and logging on both lanes, so the index stays complete either way.</p>
+</div>
+
+<div class="col">
+<h3>Lane B needs its own client contract — decide this now</h3>
+<p>The two lanes do not return the same shape, and that has a consequence the "one OpenAI-compatible endpoint" story hides. Lane B is verbatim passthrough: <strong>named</strong> SSE events (<code>content_block_delta</code>) instead of anonymous <code>data:</code> frames, usage split across <code>message_start</code> and <code>message_delta</code> and <em>cumulative</em>, and seven <code>stop_reason</code> values against OpenAI's five — including <code>pause_turn</code>, which means "call me again to continue" and has no honest OpenAI equivalent at all. A client that called your OpenAI endpoint and got silently routed down Lane B receives bytes it cannot parse.</p>
+<p>Three ways to resolve it. <span class="kicker">Pick the first.</span></p>
+<div class="scroll">
+<table>
+<thead><tr><th>Option</th><th>Cost</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td class="pick">A · Separate <code>/v1/messages</code> endpoint</td><td>Cheapest</td><td>Clients that want native Claude features speak Anthropic shape and get Lane B; everyone else uses <code>/v1/chat/completions</code> and never sees it. <strong>§5's "one endpoint" claim takes an asterisk</strong> — it's one endpoint per wire format, two total.</td></tr>
+<tr><td class="no">B · Translate Anthropic → OpenAI in the router</td><td class="no">Expensive</td><td>This is precisely the stream state machine Decision&nbsp;#3 claimed to avoid, back on the critical path — and <code>pause_turn</code> still has nowhere honest to go. Only take this if a client genuinely cannot be changed.</td></tr>
+<tr><td class="no">C · Lane B is harness-only</td><td class="no">A capability limit</td><td>Extended thinking on current Claude is then <em>unavailable through the router</em>, and only measurable in the index. Defensible, but say it out loud rather than discovering it later.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Either way, <strong>lane becomes a property of (endpoint, request features) and belongs in the hard filter, not the scorer.</strong> If the caller can't accept Anthropic shape, then Claude-with-thinking is <em>infeasible</em> for that request — it must be eliminated at stage 2, not ranked and then discovered to be unusable at dispatch.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="index">
+<div class="shead"><span class="snum">03</span><h2>The index</h2></div>
+<div class="col">
+<p>The index is not a leaderboard and not a scalar. A single "Model X is 87" number is useless for routing, because the entire value of routing comes from the fact that a cheap model handles an easy extraction perfectly well while a hard one needs a frontier model. The unit of the index is a <strong>cell</strong>.</p>
+
+<h3>Key on the endpoint, not the model</h3>
+<p>Cells key on <code>(model, provider, endpoint, quantization) × task_type × difficulty</code>. The same open-weight model ID served at different quantization levels by different hosts is, empirically, a different model. Collapsing them to a model ID quietly averages away the thing you're trying to measure.</p>
+<p>The same discipline applies to any external benchmark you ingest. <span class="kicker">A benchmark name is not a key.</span> The research found the same benchmark reporting 46% vs 65% (HLE), 47% vs 59% vs 80% (SWE-bench Pro), and 88% vs 99% (τ²-bench) purely from split and scaffold divergence. Key every ingested row on <code>(benchmark, version, split, scaffold, turn limit, effort setting, judge model, date)</code> and make cross-key comparison a hard error rather than a silent average.</p>
+
+<h3>Store raw attempts. Always.</h3>
+<p>Never ingest a leaderboard's published score-and-error-bar, and never store aggregates alone. Terminal-Bench 2.0 publishes ±2.1pp on roughly 89 tasks, where the task-level Wilson width is closer to ±15pp — ingest that number and your router will believe an 84.7-vs-82.2 gap is real when it is noise. Keep per-item rows and recompute every interval yourself; it also means you can change the aggregation formula without re-running (and re-paying for) the sweep.</p>
+</div>
+
+<h3>Schema</h3>
+<div class="col"><p>Abbreviated to the load-bearing parts. Two constraints are encoded deliberately: partitioned tables must include every partition-key column in their primary key (a Postgres rule, not a style choice), and the <code>outcome</code> enum is what keeps infrastructure failures out of quality scores.</p></div>
+
+<pre><code><span class="c">-- ── evidence ─────────────────────────────────────────────────</span>
+<span class="k">CREATE TABLE</span> attempt (
+  id            bigserial,
+  started_at    timestamptz <span class="k">NOT NULL</span>,
+  run_id        uuid <span class="k">NOT NULL</span>,
+  endpoint_id   bigint <span class="k">NOT NULL</span>,      <span class="c">-- (model,provider,endpoint,quant) — NOT a model id</span>
+  test_case_id  bigint <span class="k">NOT NULL</span>,
+  sample_idx    smallint <span class="k">NOT NULL</span>,    <span class="c">-- k samples; see "no determinism" below</span>
+
+  <span class="c">-- THE load-bearing column. A 429 is not a wrong answer.</span>
+  outcome       text <span class="k">NOT NULL CHECK</span> (outcome <span class="k">IN</span> (
+                  <span class="w">'scored'</span>,            <span class="c">-- model-attributable → moves quality</span>
+                  <span class="w">'refused'</span>, <span class="w">'schema_invalid'</span>, <span class="w">'degraded'</span>,   <span class="c">-- model-attributable</span>
+                  <span class="w">'rate_limited'</span>, <span class="w">'provider_error'</span>, <span class="w">'timeout'</span>,  <span class="c">-- transport → reliability only</span>
+                  <span class="w">'harness_error'</span>)),  <span class="c">-- ours → excluded from everything</span>
+  score         numeric,               <span class="c">-- NULL unless outcome='scored'</span>
+  latency_ms    int,  ttft_ms int,
+  tok_in int, tok_out int, tok_cached_in int, tok_reasoning int,
+  usd_cost      numeric(12,6),         <span class="c">-- computed from the pricing FN, not a constant</span>
+  response      jsonb,                 <span class="c">-- kept: lets you re-grade without re-spending</span>
+  <span class="k">PRIMARY KEY</span> (id, started_at)
+) <span class="k">PARTITION BY RANGE</span> (started_at);
+
+<span class="c">-- 'degraded' is the class naive harnesses miss: HTTP 200 with</span>
+<span class="c">-- stop_reason=length, an empty content block, or a polite non-answer.</span>
+<span class="c">-- It is neither a pass nor an honest fail. Give it its own bucket.</span>
+
+<span class="c">-- ── the index (derived; rebuildable from `attempt` alone) ─────</span>
+<span class="k">CREATE TABLE</span> index_cell (
+  fit_id        uuid <span class="k">NOT NULL</span>,        <span class="c">-- immutable version. Every route logs it.</span>
+  endpoint_id   bigint <span class="k">NOT NULL</span>,
+  task_type_id  text <span class="k">NOT NULL</span>,
+  difficulty    smallint <span class="k">NOT NULL</span>,
+
+  n_scored      int <span class="k">NOT NULL</span>,          <span class="c">-- eligibility gate lives here</span>
+  n_infra_fail  int <span class="k">NOT NULL</span>,          <span class="c">-- surfaced separately, never as quality</span>
+  quality_raw   numeric <span class="k">NOT NULL</span>,      <span class="c">-- observed mean</span>
+  quality       numeric <span class="k">NOT NULL</span>,      <span class="c">-- SHRUNK toward the family/tier prior</span>
+  quality_lo    numeric <span class="k">NOT NULL</span>,      <span class="c">-- bootstrap 95%, resampling ITEMS</span>
+  quality_hi    numeric <span class="k">NOT NULL</span>,
+  p50_latency_ms int, p95_latency_ms int, p50_ttft_ms int,
+  usd_per_case  numeric(12,6),
+  refusal_rate numeric, schema_ok_rate numeric, tool_ok_rate numeric,
+  norm_loss     bool,                  <span class="c">-- did Lane A lose fidelity vs Lane B?</span>
+  <span class="k">PRIMARY KEY</span> (fit_id, endpoint_id, task_type_id, difficulty)
+);
+
+<span class="c">-- ── counterfactuals. Cannot be backfilled. See §9. ───────────</span>
+<span class="k">CREATE TABLE</span> route_decision (
+  id bigserial, at timestamptz <span class="k">NOT NULL</span>,
+  session_id    uuid <span class="k">NOT NULL</span>,
+  fit_id        uuid <span class="k">NOT NULL</span>,        <span class="c">-- exactly which index version decided this</span>
+  policy_version text <span class="k">NOT NULL</span>,
+  task_type_id  text, classifier_conf numeric,
+  eliminated    jsonb <span class="k">NOT NULL</span>,        <span class="c">-- [{endpoint, filter_that_killed_it}]</span>
+  candidates    jsonb <span class="k">NOT NULL</span>,        <span class="c">-- [{endpoint, utility, quality, cost, p95}]</span>
+  chosen_endpoint_id bigint <span class="k">NOT NULL</span>,
+  propensity    numeric <span class="k">NOT NULL</span>,      <span class="c">-- P(choosing this | policy). Off-policy eval needs it.</span>
+  <span class="k">PRIMARY KEY</span> (id, at)
+) <span class="k">PARTITION BY RANGE</span> (at);
+</code></pre>
+
+<div class="col">
+<h3>The statistics are not optional garnish</h3>
+<p>This is where most "LLM leaderboard" projects quietly become random number generators, so it's worth being blunt about the numbers.</p>
+<p>At a base pass rate of 0.70 and item-level correlation ρ = 0.5 between two candidate models, detecting a difference takes roughly <strong>180 items for 10pp, 690 for 5pp, and 1,880 for 3pp</strong>. Inverted: 50 items resolves nothing finer than ~18pp; 200 items, ~9pp. A 55:45 head-to-head on 100 contested items is not a result. Anthropic's own eval-error-bars work concludes new evals should carry <strong>at least 1,000 questions</strong> to reliably detect a 3-point gap.</p>
+<p>You will not build 1,000-item suites for every cell, and you don't need to. Three moves buy back most of the resolution:</p>
+<ul>
+<li><strong>Pair everything.</strong> Compare models on <em>identical items</em> and report the paired difference with its own interval. Never overlap two independently-computed marginal CIs — that's the single largest free variance reduction available, and it's always available to a router.</li>
+<li><strong>Treat overlap as a tie.</strong> If two cells' intervals overlap, quality is a <em>tie</em> and the decision falls through to cost, then latency. This is the rule that stops the router thrashing on noise, and it turns a statistical limitation into the cost-saving feature.</li>
+<li><strong>Shrink toward a prior.</strong> Taking an argmax over hundreds of under-sampled cells systematically selects whichever model got lucky — the winner's curse, and it makes the router <em>worse than random</em> on the tail. Hierarchical shrinkage toward a family/tier prior plus a hard minimum-<em>n</em> gate before a cell is eligible to win. This is a required property, not a v2 refinement.</li>
+</ul>
+<p>Below ~200 items the CLT breaks down: use Wilson intervals for a single pass rate, and a Beta-Bernoulli posterior (e.g. <a href="https://github.com/sambowyer/bayes_evals">bayes_evals</a>) for differences. And rank by upper bound, sharing ranks on statistical ties — Scale's HLE leaderboard already does this and it's worth copying wholesale.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="harness">
+<div class="shead"><span class="snum">04</span><h2>The harness</h2></div>
+<div class="col">
+<p>The harness measures only what you thought to ask about, it's contaminatable, it's the expensive half, and it carries ToS risk. It is still necessary — you cannot cold-start a new model from production signal — but it should not be the <em>primary</em> source of truth. Production signal should be.</p>
+</div>
+
+<div class="verdict">
+<span class="tag">Inversion</span>
+<p>Production-derived signals — JSON-schema parse rate, tool-call success rate, retry/regenerate rate, user-edit rate, downstream test-pass rate on generated code — are cheaper, match your real traffic distribution, cannot be gamed by a vendor optimizing for public benchmarks, and don't leak your held-out set to the vendors you're ranking. Wire these in <em>at the same time</em> as the harness, not in a later phase.</p>
+</div>
+
+<div class="col">
+<h3>The suite</h3>
+<p>Task types earn a slot only if you actually send that shape of request. Public benchmarks go in a separate <code>calibration</code> suite used to sanity-check the harness — never to drive routing.</p>
+</div>
+
+<div class="scroll">
+<table>
+<thead><tr><th>task_type</th><th class="num">items</th><th>Grader (deterministic first)</th><th>Why it discriminates</th></tr></thead>
+<tbody>
+<tr><td><code>code_gen</code></td><td class="num">200+</td><td>run unit tests in a sandbox</td><td>Binary and uncheatable</td></tr>
+<tr><td><code>code_review</code></td><td class="num">150</td><td>seeded-bug recall + false-positive rate</td><td>Measures precision, not verbosity</td></tr>
+<tr><td><code>sql</code></td><td class="num">150</td><td>execute against golden resultset</td><td>Exact, schema-aware</td></tr>
+<tr><td><code>structured_extract</code></td><td class="num">200</td><td>JSON-schema validate + field F1</td><td>Catches silent schema drift</td></tr>
+<tr><td><code>long_summarize</code></td><td class="num">120</td><td>needle recall + judge on faithfulness</td><td>The one that genuinely needs a judge</td></tr>
+<tr><td><code>tool_loop</code></td><td class="num">150</td><td>reached goal state in ≤ N calls</td><td>Multi-turn — where models really differ</td></tr>
+<tr><td><code>classify_route</code></td><td class="num">200</td><td>exact label match</td><td>The cheap-tier qualifier</td></tr>
+<tr><td><code>latency_chat</code></td><td class="num">120</td><td>pairwise judge + hard p95 gate</td><td>Quality is table stakes; speed is the metric</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="col">
+<p>Grade in this order of preference, always: <strong>executable</strong> (tests pass, SQL matches, schema validates) → <strong>programmatic</strong> (exact match, F1, needle recall) → <strong>LLM judge</strong>, open-ended only.</p>
+
+<h3>If you use a judge, use it properly</h3>
+<p>Position bias has <em>not</em> been fixed by frontier models. A 2026 study across 21 judges from 9 providers and ~541,000 judgments found production-deployed judges with test-retest reliability above 0.95 sitting alongside position bias above 0.10 — perfectly self-consistent and consistently wrong. Reproducibility is not validity. So:</p>
+<ul class="tight">
+<li>Run <strong>both orderings</strong> on every pair; score inconsistent pairs as ties. Arena-Hard-Auto's shipped reference is 500 prompts × 2 orderings = 1,000 judgments, with 95% CIs from 100 bootstrap rounds resampling <em>items</em>.</li>
+<li>Use a judge from a family <strong>disjoint from both candidates</strong>. Self-preference bias was measured at roughly +10 points for one model family on its own outputs and +25 for another; there is no prompt-level fix.</li>
+<li>Apply <strong>style control</strong> as regression covariates — normalized length difference plus header, bold and list counts. It materially reorders results.</li>
+<li>Validate the judge against human labels with <strong>Cohen's κ, not raw agreement</strong>. Raw exact-match overstates by 33–41 percentage points. Your "85% agreement" judge may be a κ ≈ 0.45 judge.</li>
+<li>Pin the judge model and version the rubric. Replay a golden set every run to detect drift.</li>
+</ul>
+
+<div class="verdict door">
+<span class="tag">Cautionary tale — your grader has error too</span>
+<p>SciCode sat at ~60% across frontier models and was widely read as "unsaturated, real headroom left." A 2026 domain-expert audit of all 65 test problems found <strong>263 defects</strong>; 192 of them, spread across 91% of the main problems, were rejecting correct solutions. Fixing them lifted subproblem accuracy from 45–60% to <strong>84–98%</strong>. The plateau was the instrument, not the models. Budget real effort for grader validation, and treat any suspiciously flat ceiling as a bug in your harness until proven otherwise.</p>
+</div>
+
+<h3>There is no deterministic eval available anymore</h3>
+<p>Two facts combine into something that changes your cost model. <code>temperature</code>, <code>top_p</code> and <code>top_k</code> now return a <strong>400 error</strong> on Claude 4.7 and later; and adaptive thinking on the current flagships is not budget-controllable. Together that means there is no deterministic eval run available on Fable 5, Opus 5, Sonnet 5 or Mythos 5 — and it means <em>a router that normalizes an OpenAI-style request (which routinely carries <code>temperature</code>) into an Anthropic request must strip these, or every call to a current Claude model fails.</em></p>
+<p>Consequence: every score needs <em>k</em> samples with intervals, and your harness cost is <em>k</em> × the naive N×M figure. Note that <em>k</em> has sharply diminishing returns — sampling each question <em>k</em> times cuts total variance by at most ⅔ (k=2 gets you ⅓ of that, k=4 half). More items beats more samples. And don't lower temperature to reduce variance even where you can: it shifts the variance into bias.</p>
+
+<h3>So what does a sweep actually cost?</h3>
+<p>This is the number the build/don't-build decision turns on, so here it is rather than a promise to compute it later. Assumptions: the suite above (1,290 items), 20 endpoints, <em>k</em>&nbsp;=&nbsp;3 (forced), ~2k input / 800 output tokens on seven task types and ~40k input on <code>long_summarize</code>, blended $1.50/M in and $7.00/M out across a fleet spanning $0.20 to $10 input.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Line</th><th class="num">Calls</th><th class="num">Tokens</th><th class="num">Cost</th></tr></thead>
+<tbody>
+<tr><td>One full sweep, list price</td><td class="num">77,400</td><td class="num">~490 M</td><td class="num">~$1,070</td></tr>
+<tr><td>&nbsp;&nbsp;− Batch API (50% off, nothing here is latency-sensitive)</td><td class="num"></td><td class="num"></td><td class="num">~$535</td></tr>
+<tr><td>&nbsp;&nbsp;− Prompt caching across the <em>k</em> repeats of long prompts</td><td class="num"></td><td class="num">−170 M</td><td class="num">~$400</td></tr>
+<tr><td>&nbsp;&nbsp;+ Reasoning tokens (unbounded, ~3× visible output on half the fleet)</td><td class="num"></td><td class="num"></td><td class="num">~$600</td></tr>
+<tr><td class="pick"><strong>Realistic full sweep, weekly</strong></td><td class="num">77,400</td><td class="num">~320 M</td><td class="num"><strong>$400 – $1,100</strong></td></tr>
+<tr><td>Daily smoke at 5% of the grid</td><td class="num">3,900</td><td class="num">~16 M</td><td class="num">$20 – $55</td></tr>
+<tr><td class="pick"><strong>Steady-state monthly</strong> (4 sweeps + 30 smokes)</td><td class="num">~2.2 M</td><td class="num">~1.8 B</td><td class="num"><strong>$2,200 – $6,000</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p><span class="kicker">Sensitivity, in order of leverage.</span> Skipping the Batch API doubles everything — it is the single cheapest decision in this plan. Weighting the fleet toward frontier models ($10/$50 rather than a $1.50/$7 blend) roughly triples it. Raising <em>k</em> from 3 to 5 adds ~65% and buys you very little (variance is already near its floor). Dropping <code>long_summarize</code> from 40k-token documents to 10k halves the input line on its own.</p>
+<p>Treat these as the numbers to <em>beat with a real pre-flight</em>, not as a budget. But they establish the order of magnitude: this is a low-thousands-per-month system, not a low-hundreds one and not a six-figure one — and <strong>that is the number to weigh against the routing savings before writing any code.</strong></p>
+
+<h3>Cost control, which is a harness problem</h3>
+<p>Cross a few hundred endpoints against a few hundred items against <em>k</em> repeats on a daily cadence and you're at six-figure call counts per day before anyone notices. Non-negotiables:</p>
+<ul class="tight">
+<li><strong>Batch APIs.</strong> Flat 50% off on Anthropic, OpenAI and Gemini, and it stacks multiplicatively with prompt caching. Nothing in the scheduled harness is latency-sensitive. This is the single biggest lever and it is nearly free.</li>
+<li><strong>Cost pre-flight.</strong> Estimate spend <em>before</em> dispatch; hard per-run and per-endpoint caps; a global kill switch.</li>
+<li><strong>Guards on unbounded output.</strong> Reasoning models make output cost unbounded because you don't control thinking length; agentic evals need max-turn, max-tool-call and wall-clock ceilings or one loop burns thousands.</li>
+<li><strong>Tiered cadence.</strong> Daily smoke on ~5% of the grid (catches silent behavior changes); weekly full sweep; deep suite triggered on catalog discovery of a new model.</li>
+<li><strong>Result caching</strong> keyed on <code>(endpoint, prompt_hash, params_hash)</code>, and a <strong>completeness quorum</strong> — if a run dies at 60%, the index does <em>not</em> move, or you'll publish a fit reflecting whichever providers happened to be up.</li>
+<li><strong>Separate keys per workload.</strong> Eval traffic and production traffic share the same org-level rate limit. Without separate keys or orgs, your harness will DoS your own router.</li>
+<li><strong>Monthly reconciliation</strong> of your computed cost against each provider's actual invoice, with a tolerance alarm. Your cost model will drift and nothing else will catch it.</li>
+</ul>
+
+<h3>Contamination</h3>
+<p>Public static benchmarks are in training data. Rebuilding GSM8k from scratch as GSM1k cost models up to <strong>8 accuracy points</strong> (the authors revised this down from 13 in the camera-ready), with Phi and Mistral families showing systematic overfitting across nearly every scale while frontier families showed little — which matters precisely because the small open models are your cheap routing targets.</p>
+<p>Mirror SWE-bench-Live's split architecture internally: <strong>one frozen split</strong> for longitudinal comparability, <strong>one rolling split</strong> authored from your own production traffic. Add canary strings. Run the private set only over zero-data-retention / no-training routes, or you burn it on the first sweep.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="router">
+<div class="shead"><span class="snum">05</span><h2>The router</h2></div>
+<div class="col">
+<p>Four deterministic stages, no LLM call anywhere on the hot path, target p50 under about 25&nbsp;ms before the upstream request goes out. If you classify requests with an LLM call, you have added a model call to every request and given back most of what you came for.</p>
+</div>
+
+<pre><code><span class="k">def</span> route(req, index, policy):
+    <span class="c"># ── 0. OVERRIDE / STICKINESS ────────────────────────────────</span>
+    <span class="c"># Routing is a per-CONVERSATION decision, not a per-request one.</span>
+    <span class="c"># Switching models on turn two throws away the prompt cache and</span>
+    <span class="c"># re-pays full input price — which can make the "cheaper" model</span>
+    <span class="c"># more expensive in aggregate. It also strands provider-native</span>
+    <span class="c"># conversation state and Anthropic's signed thinking blocks.</span>
+    <span class="k">if</span> req.model <span class="k">not in</span> AUTO_MODES:
+        <span class="k">return</span> Decision(req.model, reason=<span class="w">"explicit"</span>, propensity=1.0)
+    <span class="k">if</span> pinned := sessions.get(req.session_id):
+        <span class="k">return</span> Decision(pinned, reason=<span class="w">"sticky"</span>, propensity=1.0)
+
+    <span class="c"># ── 1. CLASSIFY — local, ~5ms, zero tokens ──────────────────</span>
+    <span class="c"># pgvector kNN over labeled exemplars. Fail OPEN to a defined</span>
+    <span class="c"># default; a classifier outage must degrade, never guess.</span>
+    task, conf, difficulty = classify(req.messages)
+    <span class="k">if</span> conf &lt; policy.min_conf:
+        task, difficulty = <span class="w">"general"</span>, 3
+
+    <span class="c"># ── 2. HARD FILTER — feasibility, no scoring yet ────────────</span>
+    <span class="c"># This is a CONSTRAINT SOLVER, not a ranker. A request with 300k</span>
+    <span class="c"># of context, an image, a strict schema, a latency SLO and a</span>
+    <span class="c"># residency requirement eliminates most of the catalog before</span>
+    <span class="c"># quality is ever consulted.</span>
+    need = count_tokens(req) + req.max_tokens
+    cands, killed = [], []
+    <span class="k">for</span> e <span class="k">in</span> index.endpoints:
+        <span class="k">if</span>   e.ctx_in &lt; need:                    killed.append((e, <span class="w">"context"</span>))
+        <span class="k">elif</span> req.tools <span class="k">and not</span> e.caps.tools:      killed.append((e, <span class="w">"tools"</span>))
+        <span class="k">elif</span> req.schema <span class="k">and not</span> e.caps.json:      killed.append((e, <span class="w">"schema"</span>))
+        <span class="k">elif</span> req.images <span class="k">and not</span> e.caps.vision:    killed.append((e, <span class="w">"vision"</span>))
+        <span class="k">elif</span> req.zdr <span class="k">and not</span> e.zdr:               killed.append((e, <span class="w">"zdr"</span>))
+        <span class="c"># LANE. If this endpoint can only be reached by passthrough and the</span>
+        <span class="c"># caller speaks OpenAI shape, it is INFEASIBLE — not merely worse.</span>
+        <span class="k">elif</span> e.lane == <span class="w">"passthrough"</span> <span class="k">and not</span> req.accepts_anthropic:
+                                                killed.append((e, <span class="w">"lane"</span>))
+        <span class="k">elif</span> e.circuit == <span class="w">"open"</span>:                killed.append((e, <span class="w">"circuit"</span>))
+        <span class="k">else</span>: cands.append(e)
+    <span class="k">if not</span> cands: <span class="k">raise</span> NoFeasibleModel(need, req.tools)
+
+    <span class="c"># ── 3. SCORE — read-only lookup against the index ───────────</span>
+    <span class="c"># Weighted z-scores, not raw units: quality, cost and latency</span>
+    <span class="c"># live on incomparable scales and a raw sum lets cost dominate.</span>
+    w = policy.weights[req.model]   <span class="c"># auto:cheap / auto:quality / auto:fast</span>
+    scored = []
+    <span class="k">for</span> e <span class="k">in</span> cands:
+        c = index.cell(e, task, difficulty)
+        <span class="k">if</span> c <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> c.n_scored &lt; policy.min_n:
+            <span class="c"># COLD START. Do not fabricate a score. Fall through to the</span>
+            <span class="c"># hand-written static tier table — that is the PRIMARY path,</span>
+            <span class="c"># and the index only ever OVERRIDES it where n clears the gate.</span>
+            u = static_tier_utility(e, task, w)
+            <span class="k">if</span> explore_budget_left(): u += policy.explore_bonus
+        <span class="k">else</span>:
+            u = ( w.quality * z(c.quality)              <span class="c"># shrunk, not raw</span>
+                - w.cost    * z(log(cost_fn(e, need)))  <span class="c"># a FUNCTION, see below</span>
+                - w.latency * z(log(c.p95_latency_ms))
+                - w.risk    * (c.refusal_rate + (1 - c.schema_ok_rate)) )
+        scored.append((u, e, c))
+    scored.sort(reverse=<span class="k">True</span>)
+
+    <span class="c"># ── 3b. OVERLAPPING INTERVALS MEAN TIE ──────────────────────</span>
+    <span class="c"># The rule that stops the router chasing noise. At realistic</span>
+    <span class="c"># cell sizes the top models are statistically indistinguishable;</span>
+    <span class="c"># when their CIs overlap, quality is a TIE and the decision</span>
+    <span class="c"># falls to cost, then p95 latency.</span>
+    top  = scored[0]
+    ties = [s <span class="k">for</span> s <span class="k">in</span> scored <span class="k">if</span> ci_overlaps(s[2], top[2])]
+    <span class="k">if</span> len(ties) &gt; 1:
+        ties.sort(key=<span class="k">lambda</span> s: (cost_fn(s[1], need), s[2].p95_latency_ms))
+        top = ties[0]
+
+    <span class="c"># ── 4. CASCADE — only where a DETERMINISTIC verifier exists ─</span>
+    <span class="c"># Biggest cost lever, and only honest when you can actually check</span>
+    <span class="c"># the cheap answer (tests run, schema validates). Never cascade on</span>
+    <span class="c"># an LLM judge — that puts a judge back on the hot path.</span>
+    <span class="k">if</span> policy.cascade <span class="k">and</span> task <span class="k">in</span> policy.verifiable:
+        cheap = cheapest_above_floor(scored, policy.floor[task])
+        <span class="k">if</span> cheap <span class="k">and</span> cheap <span class="k">is not</span> top:
+            <span class="k">return</span> Decision(cheap, escalate_to=top,
+                            verify=policy.verifier[task])
+
+    sessions.pin(req.session_id, top, ttl=policy.session_ttl)
+    <span class="k">return</span> Decision(top,
+        candidates=scored[:8], eliminated=killed,   <span class="c"># counterfactuals</span>
+        fit_id=index.fit_id, propensity=policy.propensity_of(top, scored))
+</code></pre>
+
+<div class="col">
+<h3>Cost is a function, not a constant</h3>
+<p>A router that caches one $/token figure per model will be wrong — sometimes by a lot — because at least four different non-flat pricing structures are live right now:</p>
+<ul class="tight">
+<li><strong>Time-of-day.</strong> DeepSeek's peak hours are 01:00–04:00 and 06:00–10:00 UTC; the other 17 hours are <em>exactly half price</em>. A deferrable queue that drains off-peak halves that spend with no model change.</li>
+<li><strong>Input-length bands.</strong> Qwen prices tier by total input length — three bands scaling 1× / 3.3× / 6.7×. The same model has different unit costs per call.</li>
+<li><strong>Cliffs, not tiers.</strong> On xAI, a request whose prompt <em>reaches</em> 200k tokens is billed at the higher rate for <em>every token in the request</em>. A 201k-token call costs 2× per token on all of it. You must estimate prompt size before dispatch.</li>
+<li><strong>Tokenizer skew.</strong> Claude 4.7 and later produce roughly <strong>30% more tokens for the same text</strong> than earlier generations. Cross-family cost comparison on character counts is wrong by that much, and it partly erodes the headline per-token price advantage.</li>
+</ul>
+<p>Model cost as <code>cost_fn(endpoint, prompt_tokens, expected_output, now)</code>. Nothing simpler survives contact.</p>
+
+<h3>The "just talk to it" surface</h3>
+<p>Three different products hide behind that phrase; build the first, and only then decide about the others.</p>
+<div class="two">
+<div>
+<h4>1 · The endpoint <span class="pick">— build this</span></h4>
+<p>An OpenAI-compatible <code>/v1/chat/completions</code>. Clients change a base URL and nothing else. <code>model</code> carries the directive: <code>auto</code>, <code>auto:cheap</code>, <code>auto:quality</code>, <code>auto:fast</code>, or an explicit ID to override. Per-request knobs for max cost, quality floor, latency budget, required capabilities and allowed providers. Response headers report the model actually chosen, the fit version, and the reason.</p>
+</div>
+<div>
+<h4>2 · The console <span class="no">— phase 3</span></h4>
+<p>Read-only over the index: browse cells, compare paired deltas, tune the weight vector and see how routing <em>would</em> have changed on replayed traffic. Read-only is the point — a conversational surface must not mutate routing or spend without confirmation, and it ingests vendor-authored model cards, which are untrusted text.</p>
+</div>
+</div>
+<p><span class="kicker">On MCP:</span> exposing the router as an MCP server to serve completions is the Sampling pattern, and Sampling was deprecated in MCP revision 2026-07-28 with a ≥12-month removal clock already running; the spec tells implementers to integrate with provider APIs directly. Roots went in the same sweep. Build the inverse instead — make the router an MCP <em>host</em> that connects out to MCP servers, merges their <code>tools/list</code> into the <code>tools</code> array it sends upstream, and executes <code>tools/call</code> on the caller's behalf. That gives plain OpenAI-SDK clients, which know nothing about MCP, access to your whole tool ecosystem through an endpoint they already speak.</p>
+
+<h3>Calibrate what "savings" means</h3>
+<p>Be honest in the plan about where the win is real. RouteLLM's own published numbers degrade from <strong>3.66×</strong> cost reduction on open-ended chat, to <strong>2.49×</strong> on MMLU, to <strong>1.27×</strong> on GSM8K — same router, same model pair. RouterArena's 8,400-query study found that <em>no</em> router, commercial or open-source, reaches the oracle, and that they systematically overspend by defaulting to expensive models. Scope the promise to conversational and retrieval-shaped traffic; do not promise savings on reasoning-heavy or agentic workloads.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="graph">
+<div class="shead"><span class="snum">06</span><h2>The graph question</h2></div>
+<div class="col">
+<p>You asked for a graph database. Before adding one I wrote down what would make me <em>not</em> add it, then researched it — because the failure mode here is finding three justifications for a conclusion I'd already reached. The criterion was: <span class="kicker">drop the persistent graph store if all three candidate workloads are better served without it.</span></p>
+<p>They are. But that is not the interesting part, and it does not mean "no graph."</p>
+</div>
+
+<div class="verdict door">
+<span class="tag">The finding that reframes this</span>
+<p><strong>SQL/PGQ — ISO/IEC 9075-16, the SQL:2023 property-graph query standard — is committed to PostgreSQL 19 core.</strong> Commitfest patch 4904, closed 2026-03-16, by Peter Eisentraut and Ashutosh Bapat; the PG19 release notes list it under both the overview and the feature list, with a new documentation chapter (5.15 Property Graphs). Internally the release notes say these "are processed like views so are written as standard relational queries." PostgreSQL 19 is at Beta 3 now.</p>
+<p>So graph pattern-matching over ordinary relational tables arrives natively, in the database you already run, inside this plan's timeline — no extension, no second datastore, no dual writes. <span class="kicker">The right move is not to buy a graph database; it is to write the tables so that when SQL/PGQ lands it is a migration, not a rewrite.</span></p>
+</div>
+
+<div class="col">
+<h3>The three workloads, and where each actually belongs</h3>
+</div>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Workload</th><th>Actual size here</th><th>Where it belongs</th></tr></thead>
+<tbody>
+<tr><td>Model lineage / provenance<br><span class="no">model → family → provider → endpoint → quant</span></td><td>Hundreds of nodes, depth &lt; 10, acyclic</td><td class="pick">Postgres. A <code>WITH RECURSIVE</code> with the <code>CYCLE</code> clause returns in single-digit ms. If depth ever hurts, the fix is <code>ltree</code> (core contrib in PG18, GiST-indexed) or a closure table — not an engine.</td></tr>
+<tr><td>Comparing reasoning traces</td><td>A million <em>tiny disconnected</em> graphs of 5–50 steps</td><td class="pick">Neither database. Graph DBs traverse one large connected graph; this is a million small ones. Use a Weisfeiler-Lehman <em>feature vector</em> per trace — linear in edges — and similarity becomes a vector query in the pgvector you already have.</td></tr>
+<tr><td>Item × endpoint failure co-occurrence</td><td>~26k edges; 20 endpoints</td><td class="pick">Postgres, and community detection is probably unnecessary. With 20 endpoints each item's failure pattern is a <strong>20-bit signature</strong> — clustering by co-failure is <code>GROUP BY signature</code>, at most 2²⁰ keys and realistically hundreds.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="col">
+<p><span class="kicker">The scale mismatch is the headline.</span> Essentially every published argument for graph databases is calibrated to social graphs of 10⁸–10¹⁰ edges. Nothing here is within three orders of magnitude of where index-free adjacency starts to matter. The one query shape where a graph engine genuinely wins — unbounded variable-length path, where you need early termination, visited-set pruning and bidirectional search, none of which a recursive CTE can express — does not appear in any of the three motivating cases.</p>
+
+<h3>Why not Apache AGE, specifically</h3>
+<p>AGE is the strongest candidate, and it clears the blocker I expected to disqualify it: <strong>it does support PostgreSQL 18</strong> (release <code>PG18/v1.8.0-rc0</code>, 2026-07-09 — the <code>-rc0</code> suffix is an ASF vote artifact, not a pre-release marker; <code>prerelease: false</code>). It is Apache-2.0, actively maintained, ships <code>apache/age:release_PG18_1.8.0</code>, and PG18 is its <em>best</em>-served branch. It even has a <code>dev_snapshot_PG19</code> tag already.</p>
+<p>It still doesn't earn its place, and the reason is that <span class="kicker">its own recommended hedge makes it unnecessary.</span> The advice for SQL/PGQ-readiness is to write the node and edge tables so they're legible as plain relational tables. But AGE stores properties in a semi-structured <code>agtype</code> column, so plain SQL against them needs casts and the extension loaded — meaning genuine SQL/PGQ-readiness requires typed relational node/edge tables alongside. And if you write those, <em>you already have the graph</em>: queryable by recursive CTE today, by SQL/PGQ tomorrow, with no extension in your primary transactional database.</p>
+<p>The costs you would be paying for a query dialect: a C extension compiled against your specific PG build, installed in your primary; per-session <code>LOAD 'age'</code> plus <code>SET search_path = ag_catalog, …</code>, which is a landmine under any connection pooler in transaction mode and invites name shadowing globally; a hard dependency for every replica, CI container and developer machine; and <code>pg_upgrade</code> will not complete without the matching extension binary. <span class="kicker">Gating question before anything else: if your Postgres is managed, confirm AGE is on your provider's extension allowlist — if it isn't, this whole branch is moot.</span></p>
+
+<h3>If you want a graph store anyway</h3>
+<p>It's a legitimate call and the request stands — so here is the ranked path, with the traps found:</p>
+<ul class="tight">
+<li><strong>Apache AGE</strong> — the only option with no second datastore, no dual-write problem and real transactions with your relational data. Apache-2.0. Take this one if you want Cypher <em>today</em>. Note its docs contradict themselves on version support (the manual still claims PG 11–15); trust the ASF dist mirror and the Docker tag, not the download page.</li>
+<li><strong>Neo4j</strong> — Community is GPLv3 <em>and functionally capped</em>: no clustering, effectively a single database, basic auth only (no RBAC/LDAP), no hot backups. Enterprise is a commercial licence you cannot cost from public pages. Its Graph Data Science library also requires projecting into an in-memory graph before running Louvain/Leiden — <span class="kicker">so buying a graph database to get community detection means paying for a second datastore in order to reach an in-memory library you could have called directly.</span></li>
+<li><strong>ArangoDB</strong> — the prepackaged Community binaries carry a separate, more restrictive licence than the BSL source, with a <strong>100 GB per-cluster dataset cap</strong>.</li>
+<li><strong class="no">Kùzu</strong> — do not reach for it as the embedded escape hatch. The repository was <strong>archived on 2025-10-10</strong>; the Apple acquisition behind it is verifiable in the European Commission's Article 14 DMA acquisition filings.</li>
+</ul>
+
+<h3>What to build instead — and it keeps every door open</h3>
+<p>Two ordinary tables, <code>trace_step</code> and <code>trace_edge</code>, with typed columns rather than a property blob. Graph <em>algorithms</em> run in-process against them and write results back as ordinary columns. That gives you recursive-CTE traversal now, SQL/PGQ when PG19 ships, and AGE later if you ever want Cypher ergonomics — without a migration in any of those directions.</p>
+<p>Library order, which is a licence decision more than a performance one: <strong>NetworkX</strong> (BSD-3) first — three orders of magnitude more capacity than this needs; <strong>NetworKit</strong> (MIT, C++ core) for any single algorithm that gets slow. Reach for igraph, graph-tool or leidenalg only for algorithms the permissive libraries lack, and route it past legal first — those are GPL, LGPL and GPL respectively, as are pgRouting and Neo4j Community. If you do run community detection, use <strong>Leiden, not Louvain</strong>: Louvain is documented to produce badly connected communities, up to 25% badly connected and 16% fully disconnected.</p>
+<p>One implementation trap worth naming, because it is the natural first instinct: the Weisfeiler-Lehman <em>hash</em> is a canonical form, not a locality-sensitive one — two graphs differing by a single node hash to unrelated values, so "hash → bucket → compare within buckets" degenerates to singleton buckets. Use the WL hash only to collapse exact duplicates cheaply, and the WL <em>kernel / feature vector</em> for actual similarity. (Also: NetworkX changed its WL hash output in v3.5, so pin the version and store it next to any persisted hash.)</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="cot">
+<div class="shead"><span class="snum">07</span><h2>Chain of thought, and drift</h2></div>
+<div class="col">
+<p>This is the better half of the request, and there is real evidence behind the intuition: when GPT-4 changed between March and June 2023, the <em>structural</em> channel moved far harder than accuracy. Chain-of-thought benefit on prime testing went from +24.4% to +0.1%, and instruction-following fidelity on answer formatting collapsed from <strong>99.5% to 0.5%</strong> — against an accuracy move of 84.0% → 51.1%. A 99.5→0.5 swing on a cheap structural metric is a far better alarm than a noisy accuracy swing.</p>
+<p><span class="no">Cite that carefully: the famous 97.6%→2.4% figure is from v1 of the paper and was measured on a set where every number was prime, so a bias flip read as a capability collapse. The v3 revision reports 84.0→51.1. The defensible claim is behaviour drift, not capability loss.</span></p>
+</div>
+
+<div class="verdict door">
+<span class="tag">The inversion — read this before designing anything</span>
+<p>Raw chain of thought exists on roughly <strong>one of your twenty endpoints</strong>. Every major closed provider returns a <em>summariser's</em> output or an opaque blob — Anthropic states outright that "no <code>display</code> setting returns the raw chain of thought," and OpenAI's Model Spec still defines the CoT as deliberately hidden. Raw traces are available only on open weights: DeepSeek and anything you self-host.</p>
+<p>Now apply that to the hypothesis. On self-hosted weights the weights are <em>pinned</em>, so model drift is zero by construction — anything a detector fires on there is your own serving stack, which your deploy log already told you. <span class="kicker">The signal is available where the problem does not exist, and absent precisely where it does.</span> That is not an obstacle to engineer around; it is the finding, and it should be the first line of the design.</p>
+</div>
+
+<div class="col">
+<h3>What each endpoint actually gives you</h3>
+</div>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Tier</th><th>Endpoints</th><th>What you get</th><th>Usable for drift?</th></tr></thead>
+<tbody>
+<tr><td class="pick">Raw</td><td>DeepSeek (<code>reasoning_content</code>), self-hosted open weights</td><td>The actual trace</td><td class="pick">Yes — and the only place structural analysis is honest. Also the only place with no contractual overhang (DeepSeek-R1 is MIT and explicitly permits distillation).</td></tr>
+<tr><td>Summary</td><td>Anthropic, OpenAI, Gemini, xAI</td><td>Text from a <em>separate summariser model</em></td><td class="no">Within-endpoint longitudinal only. You are measuring the summariser as much as the model.</td></tr>
+<tr><td class="no">Opaque</td><td>All of the above, encrypted paths</td><td><code>signature</code>, <code>encrypted_content</code>, <code>thoughtSignature</code>, <code>redacted_thinking.data</code></td><td class="no">Never analysable. Anthropic says plainly "don't interpret or parse it." Store only if you actually round-trip; they are model-tied and must be stripped on model switch.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="col">
+<p>Three operational traps in that table, each of which silently breaks the feature:</p>
+<ul class="tight">
+<li><strong><code>display</code> now defaults to <code>"omitted"</code></strong> on Claude Opus 5, Sonnet 5, Fable 5, Mythos 5, Opus 4.8 and 4.7. Without explicitly setting <code>thinking: {"type":"adaptive","display":"summarized"}</code> you will quietly persist <em>empty</em> thinking fields for exactly the frontier models you most want to watch.</li>
+<li><strong>The summariser is not version-pinned and changes are not announced.</strong> Anthropic's own documentation says summarization behaviour "is subject to change." A summariser prompt tweak is a step change across every structural metric simultaneously — indistinguishable from, and far more likely than, catastrophic model drift.</li>
+<li><strong>Access path changes the content.</strong> OpenRouter forces <code>display: summarized</code> for Anthropic while direct calls default to <code>omitted</code>. Identical model IDs across paths return different content under different terms. Record the access path on every row or you will conflate routing drift with model drift.</li>
+</ul>
+
+<h3>The ladder — ordered by availability, not sophistication</h3>
+<p>This is the part I got wrong on the first pass. I had structural graph analysis near the top and token dynamics fourth. It is the other way round: the cheapest signal is the only universal one.</p>
+</div>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Tier</th><th>Method</th><th>Coverage</th><th>Cost</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="pick">0</td><td><strong>Metadata dynamics</strong> — reasoning-token count, output tokens, latency, finish reason, refusal rate, <code>redacted_thinking</code> occurrence, answer-distribution entropy</td><td class="pick">20 / 20</td><td class="pick">Free</td><td>Already billed, already in <code>attempt.tok_reasoning</code>, immune to the summariser confound, works even at the encrypted tier. <strong>If this can't beat the pass-rate detector on lead time, nothing downstream will.</strong></td></tr>
+<tr><td class="pick">1</td><td><strong>Identity probes</strong> — MMD with a Hamming-style string kernel over a frozen probe set, permutation p-values</td><td class="pick">20 / 20</td><td>Low</td><td>~10 samples per prompt gives 77.4% median power; a published run found <strong>11 of 31 endpoints</strong> serving a different distribution than the reference weights. Reimplement (~50 lines) — the reference repo has no LICENSE.</td></tr>
+<tr><td>2</td><td><strong>Text-derived</strong> — lexical/discourse fingerprint, output-format compliance, trace↔answer consistency rate</td><td>~19 / 20</td><td>Low</td><td>Format compliance is the metric that moved 99.5→0.5 in the one documented case. Summariser-mediated, so within-endpoint only.</td></tr>
+<tr><td>3</td><td><strong>Structural</strong> — step segmentation, WL kernel over step graphs, two-sample graph testing</td><td class="no">~1 / 20</td><td>High</td><td>Ring-fence as a research track. GTST (MIT) is the closest off-the-shelf primitive: MMD-based hypothesis testing over two <em>samples</em> of graphs.</td></tr>
+<tr><td class="no">4</td><td><strong>Faithfulness probes</strong> — hint injection, truncation, mistake injection</td><td class="no">Perturbation-based</td><td class="no">Very high</td><td>Cannot be passive. Quarterly battery at model-refresh time, never a continuous job.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="col">
+<h3>Drift detection: two layers, and one statistic</h3>
+<p><strong>Layer 1 — identity.</strong> A small fixed probe set beats large volumes of live traffic, consistently, across every published method. Thirty to sixty frozen prompts per endpoint, ~10 samples each, on a schedule. For sequential alerting use an e-process / sequential-betting design with the false-positive rate bounded at any stopping point, rather than re-testing at a fixed p-value every hour.</p>
+<p><strong>Layer 2 — quality.</strong> Streaming change-point detection on per-request scalars. <strong>ADWIN</strong> is the right default: it takes real-valued input, needs only a confidence δ, and requires no per-metric magnitude tuning. Page-Hinkley as a second detector only where you know the shift size you care about. DDM/EDDM need a <em>binary</em> stream, so they apply only to thresholded pass/fail — and avoid EDDM on low-failure endpoints, since its warm-up counts 30 <em>errors</em>, not 30 samples. Use <code>ruptures</code> offline for retrospective "when did endpoint X change" queries over stored history.</p>
+<p><span class="kicker">The design rule that matters most at low N: make every comparison paired.</span> Fix the probe set so you compare the same prompt to itself across days. Per-prompt <em>agreement rate</em> is the metric your per-item store is uniquely positioned to compute and a leaderboard cannot — and pairing removes prompt-difficulty variance, which is what makes modest daily sample counts workable at all.</p>
+
+<div class="verdict door">
+<span class="tag">Multiple comparisons will destroy this if you let it</span>
+<p>Twenty endpoints × eight task families × ~50 metrics is roughly <strong>8,000 tests per cycle</strong>. At α = 0.05, run daily, that's on the order of 400 false alerts a day and a muted monitor by week two. And BH-FDR does <em>not</em> rescue it: in a mostly-null field the discovery set is small and false discoveries dominate it, while the metrics are heavily correlated through length, so the independence assumptions are shaky in both directions.</p>
+<p>Worse and more commonly forgotten: testing daily against a frozen baseline <em>is</em> a sequential procedure, and a fixed-α test run daily fires eventually with probability one. You need always-valid inference (alpha spending, e-values, confidence sequences) and <strong>one pre-registered multivariate statistic per endpoint per window</strong> — not a metric zoo. Be honest about the failure mode too: when it misfires you will retune it, which is a garden of forking paths, after which the false-positive rate you quote is fiction.</p>
+</div>
+
+<h3>What happens on alarm — otherwise it's a dashboard</h3>
+<p>Give every endpoint a state, and make the state the thing the router reads. The integration point already exists: the hard filter in §5 checks <code>e.circuit == "open"</code>.</p>
+</div>
+
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 820 200" role="img" aria-label="Endpoint drift state machine: stable moves to watch on a tier-0 or tier-1 alarm, watch moves to quarantined when a paired outcome eval confirms, quarantined opens the router circuit and invalidates the endpoint's index cells.">
+  <defs>
+    <marker id="dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+    <marker id="dmW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--warm)"/>
+    </marker>
+  </defs>
+
+  <g class="bx"><rect x="24" y="58" width="150" height="54" rx="3"/></g>
+  <text class="lbl" x="99" y="80" text-anchor="middle">stable</text>
+  <text class="sub" x="99" y="97" text-anchor="middle">index cells trusted</text>
+
+  <g class="bx"><rect x="286" y="58" width="150" height="54" rx="3"/></g>
+  <text class="lbl" x="361" y="80" text-anchor="middle">watch</text>
+  <text class="sub" x="361" y="97" text-anchor="middle">probe rate ×5</text>
+
+  <g class="bx"><rect x="548" y="58" width="150" height="54" rx="3"/></g>
+  <text class="lbl" x="623" y="80" text-anchor="middle">quarantined</text>
+  <text class="sub" x="623" y="97" text-anchor="middle">circuit open</text>
+
+  <path class="arw" marker-end="url(#dm)" d="M174,78 H282"/>
+  <text class="sub" x="228" y="52" text-anchor="middle">tier-0 or tier-1</text>
+  <text class="sub" x="228" y="39" text-anchor="middle">alarm fires</text>
+
+  <path class="aW" marker-end="url(#dmW)" d="M436,78 H544"/>
+  <text class="tW" x="490" y="52" text-anchor="middle">paired outcome</text>
+  <text class="tW" x="490" y="39" text-anchor="middle">eval CONFIRMS</text>
+
+  <path class="arw" marker-end="url(#dm)" d="M361,112 V146 H99 V116"/>
+  <text class="sub" x="230" y="161" text-anchor="middle">outcome eval clears it — false alarm, logged against the detector's FPR</text>
+
+  <path class="arw" marker-end="url(#dm)" d="M698,85 H760 V152 H623 V116"/>
+  <text class="sub" x="700" y="177" text-anchor="middle">deep re-eval passes</text>
+</svg>
+</div>
+<figcaption>The tiers never de-rank an endpoint on their own — they buy <em>lead time</em> by escalating probing. Only a paired outcome eval opens the circuit, which is what keeps a summariser change from taking a good model out of rotation. Store <code>drift_velocity</code> and <code>last_stable_at</code> per endpoint: that pair is literally the "which models are drifting, and how fast" answer.</figcaption>
+</figure>
+
+<div class="col">
+<h3>What I cut, and why</h3>
+<p>I pre-registered kill criteria before researching this, precisely so the review could return "cut it" rather than a list of caveats to append. Both fired.</p>
+<ul class="tight">
+<li><strong>Any CoT-derived score feeding the router.</strong> This is the one that would have done real damage. Published work finds capability and monitorability are <em>negatively</em> correlated (r ≈ −0.87 to −0.39) — so a faithfulness-weighted router systematically routes away from your most capable models. Structural drift also has no sign (is more branching better?) and no magnitude in outcome terms.</li>
+<li><strong>Cross-provider CoT comparison, and any normalised "reasoning quality" leaderboard.</strong> Summaries differ in granularity, length and formatting convention by provider, so every structural metric is dominated by provider identity. Forbid this explicitly — it is the most attractive artifact this system can produce and it would mean nothing.</li>
+<li><strong>LLM-prompted pairwise edge typing, and embedding every trace.</strong> Ternary edge typing is O(k²) prompts per trace; at realistic volume that is tens of millions of auxiliary inference calls per day. <span class="kicker">Left unchecked, the monitoring system consumes one to two orders of magnitude more inference than the system it monitors.</span> Put a dollar figure per cycle on the page before approving anything here.</li>
+<li><strong>Step-level PRM/judge pipelines at scale.</strong> The best critic on long chains manages ~41 macro-F1 — you would be building a time series out of a coin flip.</li>
+</ul>
+<p>Two limits to state in the spec rather than discover later. <strong>The detector is unvalidatable in principle</strong>: there are no labelled positives, so sensitivity can only be simulated — and a synthetic replay validates the detector against your <em>model</em> of drift, not against drift. The minimum bar is a pre-committed synthetic kill criterion: swap model versions mid-stream on your own self-hosted endpoint, and require the CoT tier to fire earlier, at fewer samples, at a controlled FPR, than the paired outcome test. If it doesn't, delete the tier.</p>
+<p>And <strong>the errors are asymmetric in the wrong direction</strong>: CoT drifts while behaviour doesn't is a false alarm you'll notice; behaviour drifts while CoT doesn't is a silent miss — which is exactly the shape of obfuscated reward hacking, the case you would most want to catch.</p>
+
+<div class="verdict door">
+<span class="tag">One hard prohibition — write it into the design doc now</span>
+<p>Never build an elicitation harness that coaxes raw reasoning out of a summary-only or encrypted endpoint. Someone will propose it by week three as the obvious fix for the N=1 availability problem. It is the single act that converts a permitted analysis programme into a terms violation — reasoning-specifically under Microsoft's Azure AUP ("may result in throttling or suspension when detected"), and generically under model-extraction and protective-measures clauses everywhere else.</p>
+<p>Storing and analysing what the API freely returns is fine: every restriction found is generic (train-a-competing-model, reverse-engineer, model-extraction) and analysis is none of those. OpenAI's own gpt-oss materials describe raw CoT as "meant for analysis and safety research by model implementors." <span class="no">One gap: OpenAI's Usage Policies page blocks automated fetching, so that conclusion rests on a document that could not be read — have counsel open it before this goes into a design doc.</span></p>
+</div>
+
+<p>Finally, document the epistemic limit in the drift spec itself. Anthropic measured its own model mentioning a decisive hint only <strong>25% of the time</strong>, and admitting a reward hack <strong>under 2%</strong> of the time. A CoT-derived signal measures the <em>trace</em>, not the computation. Ship it as a correlated early-warning signal with a stated error bar, and keep outcome-based evals as the sole authority for any routing decision.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="phases">
+<div class="shead"><span class="snum">08</span><h2>Build order</h2></div>
+<div class="col"><p>Every phase ends in something usable on its own. If you stop after P1 you still have a genuinely valuable artifact; if you stop after P2 you have a working product.</p></div>
+
+<div class="phase">
+<div class="pid">P0</div>
+<div>
+<h3>Skeleton and catalog</h3>
+<p>Compose stack up: Postgres 18 + pgvector, LiteLLM pinned to an explicit tag, a scheduler container. Catalog sync polling the four public model endpoints and reconciling them against the vendored LiteLLM registry. The <code>cost_fn</code> with all four non-flat pricing shapes. Schema migrations including partition pre-creation — Postgres creates no partitions automatically, and an insert with no matching partition is a hard error.</p>
+<p>Also here, because they are one-way doors: the <strong>provenance columns</strong> on every row (access path, provider model id, thinking config, sampling params, prompt-template hash) — cheapest item in the plan and valuable no matter what else survives — and the <strong>frozen probe set with its T0 snapshot</strong>.</p><p class="ships"><b>Ships:</b> a queryable, always-current catalog of every model, price, capability and context window across ~20 providers, plus a baseline every future drift number is measured against. Useful on day one with zero eval data.</p>
+</div>
+</div>
+
+<div class="phase">
+<div class="pid">P1</div>
+<div>
+<h3>Evidence</h3>
+<p>inspect_ai wired to the transport; three task types with purely deterministic graders (<code>code_gen</code>, <code>sql</code>, <code>structured_extract</code>); the <code>samples_df()</code> → <code>attempt</code> writer; three-way outcome attribution; batch-API submission; cost pre-flight and kill switch. Seed the index from RouterBench and Epoch's CC-BY export so the tables are populated before your own sweep finishes.</p>
+<p class="ships"><b>Ships:</b> real per-item evidence for your own workloads, and a seeded index covering models you haven't measured yet.</p>
+</div>
+</div>
+
+<div class="phase">
+<div class="pid">P2</div>
+<div>
+<h3>Index and router</h3>
+<p>The IRT fit with bootstrap CIs and hierarchical shrinkage, written as an immutable versioned <code>fit_id</code>. The FastAPI router: OpenAI error envelope first (before any other code), spec-clean <code>/v1/models</code> with OpenRouter-style additive capability fields, the four routing stages, session stickiness, and full counterfactual logging including propensity. Static tier table as the primary path with index override.</p>
+<p class="ships"><b>Ships:</b> the product. Point any OpenAI client at it with <code>model: "auto"</code>.</p>
+</div>
+</div>
+
+<div class="phase">
+<div class="pid">P3</div>
+<div>
+<h3>Proof and feedback</h3>
+<p>Shadow/dual-dispatch on a sampled slice against pre-registered baselines. Production outcome capture — schema parse rate, tool success, retry rate, user edits. The harvest job promoting failures and hard requests into the rolling test split. LLM-judge task types added now that the deterministic core is trustworthy. Langfuse for traces, emitting <code>gen_ai.evaluation.result</code>.</p>
+<p>Drift lands here too, in tier order: tier-0 metadata dynamics and tier-1 identity probes across all twenty endpoints, the endpoint state machine wired to the router's existing circuit check, and always-valid sequential inference with one pre-registered statistic per endpoint per window. Tier-3 structural analysis starts only as a ring-fenced research track on the one or two endpoints that return raw traces, with its kill criterion written down first.</p><p class="ships"><b>Ships:</b> a defensible number for whether the router beats always-using-the-best-model, a flywheel that keeps the index honest, and per-endpoint <code>drift_velocity</code> / <code>last_stable_at</code>.</p>
+</div>
+</div>
+
+<div class="phase">
+<div class="pid">P4</div>
+<div>
+<h3>Cascade and learned routing</h3>
+<p>Cascade paths for the verifiable task types with end-to-end accounting. Once the outcome log is thick — budget 1,000–2,000 scored rows per domain you care about — train a matrix-factorization router off LLMRouter and A/B it against the retrieval policy using the propensity logs you've had since P2. Start with MF: it trains on a single 8&nbsp;GB GPU in ~10 epochs, a laptop-scale job.</p>
+<p class="ships"><b>Ships:</b> the large cost win, with off-policy evaluation instead of a fresh live A/B for every policy change.</p>
+</div>
+</div>
+
+<div class="phase">
+<div class="pid">P5</div>
+<div>
+<h3>Optional surfaces</h3>
+<p>MCP host mode. The read-only console. Multi-tenancy — but only if there genuinely are tenants, because it drags in per-tenant fairness buckets, policy-constrained fallback graphs, and cross-tenant cache-leak concerns that are pure cost if you're the only user.</p>
+<p class="ships"><b>Ships:</b> reach, not capability.</p>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="doors">
+<div class="shead"><span class="snum">09</span><h2>One-way doors</h2></div>
+<div class="col"><p>Six decisions cannot be undone later. Get them right in P0–P2 or pay for them permanently.</p></div>
+
+<div class="verdict door">
+<span class="tag">Door 1 — propensity logging</span>
+<p>Log the full candidate set, each candidate's index score <em>at that moment</em>, the immutable <code>fit_id</code>, which filter eliminated each rejected candidate, and the <strong>selection propensity</strong> of the action taken — from the very first request. You cannot backfill propensities onto historical rows. Without them, every future routing-policy change requires a fresh live A/B costing real money and weeks of traffic; with them, you can evaluate a new policy off the existing log for free.</p>
+</div>
+
+<div class="verdict door">
+<span class="tag">Door 2 — raw attempts, not aggregates</span>
+<p>Store per-item rows and the full response. Once you've discarded them you cannot change the aggregation formula, re-grade with a better rubric, or recompute an interval, without re-running and re-paying for the entire sweep.</p>
+</div>
+
+<div class="verdict door">
+<span class="tag">Door 3 — LITELLM_SALT_KEY</span>
+<p>It encrypts provider credentials at rest and <strong>cannot be rotated once models are added</strong>. Generate a long random value on day one and put it in a secret manager before the first model is registered. Also: pin an explicit LiteLLM version tag — the rolling <code>main-stable</code> tag is deprecated with a target removal of 2026-09-01, and the project bumps MINOR weekly.</p>
+</div>
+
+<div class="verdict door">
+<span class="tag">Door 4 — the T0 baseline snapshot</span>
+<p>"How quickly is this model drifting" needs an origin, and drift rate needs a denominator. Freeze the probe set and snapshot every endpoint against it <em>before</em> the system starts routing anything. You cannot reconstruct a baseline retroactively from traffic that was already being routed by a policy you have since changed — and without it, every drift number the system ever produces is a rate with no start point.</p>
+</div>
+
+<div class="verdict door">
+<span class="tag">Door 5 — reasoning-trace retention</span>
+<p>Same shape as the prompt-retention door, and it interacts with it. You cannot analyse traces you did not store, and storing them maximises both legal surface and cost — text alone runs to hundreds of GB/year at full volume before you count the verbatim provider JSON kept for round-tripping. Decide per tier: raw traces on open weights are cheap and unencumbered; summaries on closed endpoints are the expensive, weakly-informative middle; opaque blobs should not be stored at all unless you actually round-trip them. Two hard constraints to resolve now rather than at rollout: <strong>Claude Fable 5 and Mythos 5 are Covered Models</strong> — 30-day retention is mandatory, ZDR is unavailable, and a non-conforming org gets a <code>400 invalid_request_error</code>; and the <strong>unpaid Gemini tier grants Google training rights</strong> over prompts and responses, so free-tier eval traffic donates your probe set and slowly contaminates it.</p>
+</div>
+
+<div class="verdict door">
+<span class="tag">Door 6 — prompt retention</span>
+<p>Decide <code>store_prompts_in_spend_logs</code> deliberately. On, and you have a full prompt/response lake in Postgres that is immediately in scope for retention policy, encryption, DSARs and breach exposure. Off, and you cannot eval against your own traffic — which kills the flywheel. There is a middle path (hash-and-sample, or store only harvested cases) but it has to be designed in, not retrofitted.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="bite">
+<div class="shead"><span class="snum">10</span><h2>What will bite you</h2></div>
+
+<div class="col">
+<h3>Errors that lie</h3>
+<p>The canonical taxonomy is load-bearing, and each class needs a different action: <em>retryable-here</em>; <em>retryable-elsewhere</em> (capacity/overload); <em>repairable-request</em> (strip a rejected parameter, or re-route to a bigger context window); <em>policy-refusal</em> — do <strong>not</strong> silently fail over to another provider, that is policy laundering, a ToS risk, and it corrupts the eval; <em>account-fatal</em> (a spend-cap 429 with no retry-after must page a human, never retry); and <em>degraded-success</em>. Annotate the failover graph with <strong>bucket identity</strong> — failing Opus 4.8 over to Opus 4.7 lands in the same rate-limit bucket and is useless under load.</p>
+<p>Two specific traps: OpenRouter's mid-stream rate limits arrive as an <em>SSE event with <code>finish_reason: "error"</code></em>, not an HTTP 429, so a client that only checks status codes counts them as successes. And LiteLLM's <code>drop_params</code> only drops unsupported <em>OpenAI</em> params — anything non-OpenAI is forwarded upstream as an unvalidated kwarg, so a typo'd or provider-mismatched field fails silently rather than loudly.</p>
+
+<h3>Streaming fidelity</h3>
+<p>Without <code>stream_options: {include_usage: true}</code> verified end-to-end you cannot cost or score a streamed request — which silently excludes all streaming traffic from the index. Treat that as a launch blocker, not a nice-to-have. Also: long thinking phases emit nothing for a minute or more, so intermediate proxies will kill idle connections without heartbeat passthrough; a mid-stream error cannot be retried transparently once bytes are on the wire, so pick a policy (buffer-first for evals, first-token holdback in production); and <strong>cancellation propagation on client disconnect is a pure cost leak</strong> most implementations miss — FastAPI's async generators only cancel at an <code>await</code>, so wire disconnect to upstream cancellation explicitly on day one or you'll pay for generations nobody reads.</p>
+<p>Build a <strong>differential-fidelity test</strong>: send the same request down Lane A and Lane B, record the semantic delta, and store it as a per-endpoint <code>norm_loss</code> flag on the index. That turns normalization lossiness from an invisible bias into a measured quantity.</p>
+
+<h3>Model identity is unstable, in both directions</h3>
+<p>Anthropic's dateless IDs from the 4.6 generation on are <em>pinned snapshots</em>, not evergreen pointers — <code>claude-opus-5</code> will never silently upgrade, so you must poll <code>/v1/models</code> to discover new models. Other providers do the opposite and ship silent updates behind a stable alias. Third-party hosts change quantization under you. Run a fixed ~20-request <strong>compatibility probe suite</strong> on discovery <em>and continuously</em>: does it accept <code>temperature</code>, tools, parallel tools, strict schemas, streaming, <code>cache_control</code>; what is the real max output; does usage come back in the final stream chunk. Fingerprint responses so a score shift can be attributed to a model change rather than to noise.</p>
+<p><span class="kicker">And probe which surface a provider still serves, not just which parameters it accepts.</span> xAI has <strong>deprecated <code>/v1/chat/completions</code> in favour of <code>/v1/responses</code></strong> — on Grok, the OpenAI-compatible path is now the <em>legacy</em> path. That is a direct threat to a transport story built on OpenAI-compatible normalization, and it will not announce itself as a parameter error; it will show up as a deprecation window closing. It also makes LiteLLM's xAI adapter a tracking dependency rather than a solved problem. Assume at least one more provider does the same thing during the life of this system, and make "which surfaces does this endpoint still answer on" a first-class probe result stored alongside the capability flags.</p>
+
+<h3>Three clocks, three failure modes</h3>
+<p>The index's dimensions decay at different rates and fail differently. Stale <strong>prices</strong> lose money silently and can invert cost rankings with no error anywhere — Gemini's introductory rates expiring 2026-12-31 is the worked example sitting in the calendar right now. Stale <strong>capabilities</strong> produce hard 400s, which are at least loud. Stale <strong>quality</strong> produces bad routing you never detect. Different cadences, different alarms. Because prices are hand-maintained on most providers, require <strong>two-source agreement</strong> — first-party docs plus a gateway catalog — before a price change takes routing effect.</p>
+
+<h3>Legal and ToS, which is under-examined and can kill this</h3>
+<ul class="tight">
+<li>Provider terms commonly restrict using outputs to train or improve competing models. Building an <em>index</em> and training a <em>routing model</em> on logged outputs are different legal questions.</li>
+<li>Several enterprise agreements restrict publishing comparative benchmark results — relevant the moment the index becomes externally visible. Invitation-only models may carry publication restrictions outright.</li>
+<li>Running a continuous harness against free tiers, or spreading load across accounts to dodge rate limits, is straightforward ban risk.</li>
+<li>Proxying for multiple tenants generally requires you to be the accountable customer, with abuse monitoring and end-user identifiers passed upstream.</li>
+<li>Every added provider is an added subprocessor with residency and DPA implications.</li>
+</ul>
+
+<h3>Security posture</h3>
+<p>Every candidate eval framework executes arbitrary Python or JavaScript graders and custom providers — <strong>arbitrary code execution is the default posture</strong>. That must not run on the host holding a dozen provider keys with live money attached. Sandbox graders and any code-execution eval. Keys live in env/secret manager, never in the database.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="proof">
+<div class="shead"><span class="snum">11</span><h2>Proving it works</h2></div>
+<div class="col">
+<p>Pre-register this <em>before</em> you start, or you'll rationalize whatever number you get.</p>
+<p><strong>Baselines:</strong> always-use-the-frontier-model (the quality ceiling), always-cheapest-that-clears-constraints (the cost floor), the static hand-written tier table, and a vendor auto-router as an external check. Note that OpenRouter's <code>openrouter/auto</code> ranks models by trailing-7-day <em>community spend share</em>, not by what wins your evals — that makes it a useful baseline to beat, and a bad thing to depend on.</p>
+<p><strong>Method:</strong> dual-dispatch a sampled slice to both the router's pick and the baseline, judge blinded with position swapping, report paired deltas with intervals. Budget the 2× cost on that slice explicitly.</p>
+<p><strong>The metric is not quality.</strong> It is <span class="kicker">cost per successful task, including retries and rework</span>. A cheap model that fails 20% of the time and escalates costs more than the expensive model alone, and only end-to-end cascade accounting shows that. Report <strong>worst-segment regression</strong>, not the mean — a router can be net-positive overall while being catastrophic on the 5% of traffic that is long-context or tool-heavy.</p>
+<p><strong>Net out the proxy itself:</strong> added p99, added failure surface, Postgres/Redis, decision latency, and engineering time. Adopt RouteLLM's metrics as the acceptance criteria — PGR (performance gap recovered), CPT(x) (calls to the strong model needed to reach x% PGR), and APGR. And <span class="kicker">state up front the savings threshold below which this project is not worth operating</span>, with a one-flag kill switch back to a fixed best model.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="week1">
+<div class="shead"><span class="snum">12</span><h2>Settle these empirically in week one</h2></div>
+<div class="col"><p>Each of these is undocumented or contradicted in the sources, and each would change the design. They are cheap to test and expensive to assume.</p></div>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Test</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td><code>stream_options: {include_usage: true}</code> end-to-end through the proxy</td><td>Appears in LiteLLM's translated-params table but is undocumented in its streaming docs. If it doesn't survive, every streamed request is uncostable and silently absent from the index.</td></tr>
+<tr><td>Extended thinking on current Claude, through OpenRouter</td><td>Vercel documents a hard 400 for Opus 4.7+. OpenRouter documents an effort→budget_tokens formula but says nothing about a newer-Claude carve-out. Absence of documentation is not evidence it works.</td></tr>
+<tr><td>Wildcard model grants on <code>/v1/models</code></td><td>LiteLLM's model-access page never documents <code>all-proxy-models</code> or <code>openai/*</code>. Determines whether per-key model scoping is workable.</td></tr>
+<tr><td>Provider-prefix routing against your pinned tag</td><td>A 2026 report of <code>vertex_ai/*</code> misrouting was closed as user configuration, unreproduced — <em>not</em> a standing defect, but worth one smoke test before you rely on prefix-style names.</td></tr>
+<tr><td>pgvector + your embedding dimension</td><td>HNSW caps at 2,000 dims for <code>vector</code> and 4,000 for <code>halfvec</code>. A 3072-dim embedding <strong>cannot</strong> be HNSW-indexed as <code>vector(3072)</code> — use <code>halfvec(3072)</code>, Matryoshka-truncate, or reach for pgvectorscale's DiskANN (which carries the permissive PostgreSQL License).</td></tr>
+<tr><td>xAI on <code>/v1/responses</code> vs <code>/v1/chat/completions</code></td><td>xAI has deprecated the OpenAI-compatible path. Find the actual deprecation window and confirm LiteLLM's adapter targets the surviving surface — this is the first crack in the normalization story, and Grok is in scope.</td></tr>
+<tr><td>Round-trip a Lane B response to a Lane A client</td><td>Settles the lane-contract option (A/B/C above) with evidence instead of argument. Send one Claude-with-thinking request and see exactly what a stock OpenAI SDK does with the bytes.</td></tr>
+<tr><td>Does tier-0 beat the pass-rate detector on lead time?</td><td>The whole CoT programme rests on this. Swap model versions mid-stream on a self-hosted endpoint and require reasoning-token dynamics to fire earlier, at fewer samples, at a controlled FPR, than a paired outcome test. If it does not, delete the tier — that is the pre-committed kill criterion, and it is cheap to run.</td></tr>
+<tr><td><code>thinking.display</code> on every Anthropic path</td><td>The default is now <code>"omitted"</code> on the current frontier models, and OpenRouter forces <code>"summarized"</code> while direct calls do not. One call down each path tells you whether you are about to persist empty thinking fields for the models you most want to watch.</td></tr>
+<tr><td>Is Apache AGE on your provider's extension allowlist?</td><td>Only matters if you take the graph-store branch — but if Postgres is managed and AGE is not allowlisted, that entire option is moot, and it is a two-minute check that should happen before any design work.</td></tr>
+<tr><td>Live JSON from every catalog endpoint</td><td>Anthropic's <em>documented example</em> response shows <code>max_input_tokens: 0</code> for <code>claude-opus-5</code> — a doc placeholder. Seed from the live endpoint, never from the docs.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="appendix">
+<div class="shead"><span class="snum">13</span><h2>Reference</h2></div>
+
+<details>
+<summary>Catalog endpoints — all four, two need no credentials</summary>
+<pre><code><span class="c"># Public. No auth. Real per-token prices. Poll these on a cron.</span>
+GET https://openrouter.ai/api/v1/models              <span class="c"># 422 rows; pricing.overrides[] carries</span>
+                                                     <span class="c">#   time-of-day price bands</span>
+GET https://openrouter.ai/api/v1/models/{a}/{s}/endpoints
+                                                     <span class="c"># uptime_last_5m/30m/1d, latency_last_30m,</span>
+                                                     <span class="c">#   throughput_last_30m, quantization</span>
+                                                     <span class="c"># ← best free routing signal available anywhere</span>
+GET https://openrouter.ai/api/v1/endpoints/zdr       <span class="c"># machine-readable ZDR compliance table</span>
+GET https://ai-gateway.vercel.sh/v1/models           <span class="c"># 351 rows; zdr: all|some|none, no_training,</span>
+                                                     <span class="c">#   supported_parameters[], tags[]</span>
+
+<span class="c"># Authenticated. Anthropic's is the richest capability object of any provider.</span>
+GET https://api.anthropic.com/v1/models              <span class="c"># capabilities{batch,effort{low..max},thinking</span>
+                                                     <span class="c">#   {types:{adaptive,enabled}},structured_outputs,</span>
+                                                     <span class="c">#   image_input,pdf_input,context_management}</span>
+GET https://api.openai.com/v1/models                 <span class="c"># id, object, created, owned_by, shutdown_date</span>
+                                                     <span class="c">#   — no capability data at all</span>
+
+<span class="c"># Vendored, pinned by SHA. The asset that costs a year to rebuild.</span>
+model_prices_and_context_window.json (MIT)           <span class="c"># 3,111 entries, 36 supports_* flags,</span>
+                                                     <span class="c">#   tiered + cached + batch pricing</span>
+</code></pre>
+<p class="src">The OpenAI API has no capability-discovery mechanism at all — <code>/v1/models</code> carries five fields and none describe what the model can do. Clients discover capabilities by sending a parameter and parsing the failure, which is why a spec-exact error envelope <code>{"error":{"type","message","param","code"}}</code> with all four inner fields present is load-bearing. FastAPI's default <code>{"detail": …}</code> breaks every OpenAI SDK — override the exception handlers before writing anything else.</p>
+</details>
+
+<details>
+<summary>Price landscape snapshot, 2026-08-21 — for cost modelling only, never hardcode</summary>
+<div class="scroll">
+<table>
+<thead><tr><th>Tier</th><th>Model</th><th class="num">In $/M</th><th class="num">Cached in</th><th class="num">Out $/M</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Frontier</td><td><code>claude-fable-5</code></td><td class="num">10.00</td><td class="num">1.00</td><td class="num">50.00</td><td>1M ctx; no ZDR on any provider</td></tr>
+<tr><td>Frontier</td><td><code>gpt-5.6-sol</code></td><td class="num">4.00</td><td class="num">0.40</td><td class="num">20.00</td><td>~2.5× cheaper on both legs</td></tr>
+<tr><td>High</td><td><code>claude-opus-5</code></td><td class="num">5.00</td><td class="num">0.50</td><td class="num">25.00</td><td>1M / 128k out</td></tr>
+<tr><td>High</td><td><code>gpt-5.6-terra</code></td><td class="num">2.00</td><td class="num">0.20</td><td class="num">12.00</td><td></td></tr>
+<tr><td>Mid</td><td><code>claude-sonnet-5</code></td><td class="num">2.00</td><td class="num">0.20</td><td class="num">10.00</td><td>intro price made permanent</td></tr>
+<tr><td>Mid</td><td><code>grok-4.6</code></td><td class="num">2.00</td><td class="num">0.50</td><td class="num">6.00</td><td><span class="no">2× cliff above 200k prompt</span></td></tr>
+<tr><td>Mid</td><td><code>gemini-3.7-flash</code></td><td class="num">0.75</td><td class="num">—</td><td class="num">3.75</td><td><span class="no">intro rate expires 2026-12-31</span></td></tr>
+<tr><td>Cheap</td><td><code>claude-haiku-4-5</code></td><td class="num">1.00</td><td class="num">0.10</td><td class="num">5.00</td><td>200k ctx; no effort param</td></tr>
+<tr><td>Cheap</td><td><code>gpt-5.6-luna</code></td><td class="num">0.20</td><td class="num">0.02</td><td class="num">1.20</td><td></td></tr>
+<tr><td>Cheap</td><td><code>deepseek-v4-flash</code></td><td class="num">0.22</td><td class="num">0.007</td><td class="num">0.66</td><td><span class="no">off-peak; 2× in peak hours</span></td></tr>
+<tr><td>Fast</td><td><code>gpt-oss-120b</code> (Groq)</td><td class="num">0.15</td><td class="num">0.075</td><td class="num">0.60</td><td>~500 tok/s; same price on 3 hosts</td></tr>
+<tr><td>Fast</td><td><code>gpt-oss-120b</code> (Cerebras)</td><td class="num">0.35</td><td class="num">—</td><td class="num">0.75</td><td>~3000 tok/s single-stream</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src">Batch APIs give a flat 50% on Anthropic, OpenAI and Gemini and stack multiplicatively with caching. Anthropic cache reads do <em>not</em> count toward input-token rate limits — at an 80% hit rate a 2M ITPM limit effectively processes 10M tokens/min. Identical open-weight models have converged to identical prices across Groq, Together and Fireworks, so provider choice there is a latency and cache decision, not a price decision.</p>
+</details>
+
+<details>
+<summary>Compose stack</summary>
+<pre><code><span class="c"># The "adapter vs container vs proxy" question, answered:</span>
+<span class="c"># PROXY is the interface. DOCKER is the packaging. ADAPTER is a layer inside.</span>
+services:
+  db:                     <span class="c"># postgres:18 + pgvector 0.8.6, partitioned, BRIN on ts</span>
+  transport:              <span class="c"># ghcr.io/berriai/litellm-database:&lt;PINNED&gt; — never :latest,</span>
+                          <span class="c">#   never main-stable (removal target 2026-09-01)</span>
+  harness:                <span class="c"># CONTROL PLANE — inspect_ai worker, batch-first, sandboxed graders</span>
+  scheduler:              <span class="c"># daily smoke ~5% · weekly full · on-discovery deep suite</span>
+  router:                 <span class="c"># DATA PLANE — FastAPI, :4000, /v1/chat/completions + /v1/models</span>
+  console:                <span class="c"># read-only over the index</span>
+
+<span class="c"># Provider keys live in .env / a secret manager. Never in the database.</span>
+<span class="c"># Separate virtual keys for eval vs production traffic — they share the</span>
+<span class="c"># same org-level rate limit, and the harness will DoS the router otherwise.</span>
+<span class="c"># Redis becomes mandatory the moment you run more than one router replica.</span>
+</code></pre>
+</details>
+
+<details>
+<summary>What was ruled out, and why</summary>
+<ul class="tight">
+<li><strong>RouteLLM</strong> — dead code. Last commit 2024-08-10, last release 2024-07-08. Take its metrics (PGR/CPT/APGR) and its matrix-factorization formulation; leave the dependency.</li>
+<li><strong>Unify</strong> — has exited the routing business entirely. Still cited as a baseline in papers and comparison articles; that citation is stale. Remove it from any comparison table.</li>
+<li><strong>Martian</strong> — unverifiable. Its API docs and pricing page all returned 404 on 2026-08-21. Every circulating figure comes from third-party comparison pages. Its one solid public artifact is RouterBench, which you should use.</li>
+<li><strong>Braintrust</strong> — fails self-hosting. The control plane (web UI, auth, metadata) stays on their infrastructure; only the data plane is yours; on-prem is Enterprise-gated. Only the client SDK is open source.</li>
+<li><strong>Langfuse as the runner</strong> — wrong tool, good product. It's an observability platform, not an executor. And the "self-host it and query its Postgres" shortcut is closed: Postgres holds only metadata while traces and scores live in a mandatory ClickHouse. Use it in P3 for traces via its REST API.</li>
+<li><strong>TimescaleDB</strong> — every feature you'd want it for is TSL, not Apache 2, and at this volume plain partitioned Postgres with BRIN is enough. Revisit only if you start storing item-level results at Epoch's scale, which is the one choice that turns hundreds of thousands of rows into hundreds of millions.</li>
+<li><strong>GPQA Diamond / MMLU / MMLU-Pro</strong> as frontier routing signals — saturated. 24 of 135 models tested score ≥90% on GPQA Diamond, and at 198 questions the interval is ~10pp wide, so those 24 all sit inside one interval. Keep SWE-bench Pro (731 items, ~15pp top-5 spread), HLE (2,500 items, publishes CIs), and MathArena (evaluates competition problems the day they're released — the cleanest contamination design in production).</li>
+</ul>
+</details>
+</section>
+
+<footer>
+  <p>Compiled 2026-08-21 from 549 findings across 19 research threads, ~96% verified against primary sources, with 18 claims re-checked adversarially and 10 corrected. Sections 6 and 7 were written against kill criteria registered <em>before</em> the research ran; both fired, and what they cut is recorded in place rather than quietly dropped. Model IDs, prices and framework versions are point-in-time snapshots — the plan deliberately treats them as config-driven data, not constants, and every one should be re-resolved from the live endpoints at build time.</p>
+</footer>
+
+</div>
