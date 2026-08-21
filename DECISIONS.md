@@ -143,6 +143,19 @@ completed run — and every refusal to dispatch — into a silent crash loop beh
 the `control` profile. It is now `restart: "no"` and invoked explicitly with
 `docker compose run --rm harness`.
 
+**An unpriced endpoint was scored as free, so `auto:cheap` picked the most
+expensive model in the catalog.** Found by running it: a `classify_route` request
+in cheap mode selected `o3-pro`, a frontier model. 624 of 658 catalog endpoints
+have no *confirmed* price (two-source agreement is required), `estimate_usd`
+returned `Decimal(0)` for every one of them, and "free" beat every real price.
+
+An unknown price is not a low price, and the failure is asymmetric: assuming free
+routes cost-sensitive traffic straight at the dearest model available, while
+assuming dear only forgoes one we could not price anyway. Unpriced endpoints are
+now costed at 1.5x the dearest *priced* candidate, carry `priced: false` into the
+decision log, and can never satisfy an explicit `max_usd` ceiling. After the fix:
+cheap -> `gemini-2.5-flash-lite`, quality -> `o3-pro`, fast -> `kimi-k2`.
+
 ## Smaller calls
 
 **Risk is z-scored like everything else.** The plan's pseudocode leaves the risk

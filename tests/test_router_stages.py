@@ -366,3 +366,47 @@ def test_allowed_providers_is_enforced_as_a_constraint():
     d = route(req(allowed_providers=("openai",)), endpoints, Policy(), lookup([]), always(), now=NOW)
     assert d.endpoint.provider == "openai"
     assert [why for _, why in d.eliminated] == ["provider_not_allowed"]
+
+
+# --- unpriced endpoints -------------------------------------------------------
+
+
+def test_an_unpriced_endpoint_is_scored_as_expensive_not_free():
+    """Found by running it: `auto:cheap` picked o3-pro, a frontier model, for a
+    classify_route request. 624 of 658 catalog endpoints had no CONFIRMED price,
+    estimate_usd returned 0 for all of them, and "free" beat every real price.
+
+    An unknown price is not a low price. The failure is asymmetric: assuming free
+    routes cost-sensitive traffic straight at the dearest model in the catalog,
+    while assuming dear only forgoes one we could not price anyway.
+    """
+    priced_cheap = ep(1, "cheap", usd_in="0.0000002", usd_out="0.0000006")
+    unpriced_frontier = Endpoint(**{**ep(2, "frontier").__dict__, "price": None})
+
+    out = score([priced_cheap, unpriced_frontier], req(model="auto:cheap"), Policy(),
+                lookup([]), "classify_route", 2, NOW)
+    by_id = {s.endpoint.id: s for s in out}
+
+    assert by_id[2].priced is False
+    assert by_id[1].priced is True
+    assert by_id[2].usd > by_id[1].usd          # unknown ranks as dearer, not free
+    assert out[0].endpoint.id == 1              # and auto:cheap picks the cheap one
+
+
+def test_an_unpriced_endpoint_can_never_satisfy_an_explicit_spend_ceiling():
+    """max_usd is a guarantee. An endpoint we cannot price is one we cannot make
+    that guarantee about, whatever its worst-case stand-in happens to be."""
+    unpriced = Endpoint(**{**ep(1, "cheap").__dict__, "price": None})
+    with pytest.raises(NoFeasibleModel) as ei:
+        route(req(max_usd=D("100")), [unpriced], Policy(), lookup([]), always(), now=NOW)
+    assert ei.value.param == "max_usd"
+
+
+def test_an_all_unpriced_candidate_set_still_routes():
+    """Degrade, never fail: with nothing priced there is no cost signal at all, so
+    quality and latency decide and the request is still served."""
+    a = Endpoint(**{**ep(1, "cheap").__dict__, "price": None})
+    b = Endpoint(**{**ep(2, "frontier").__dict__, "price": None})
+    d = route(req(model="auto:quality"), [a, b], Policy(), lookup([]), always(), now=NOW)
+    assert d.endpoint.tier == "frontier"
+    assert all(not s.priced for s in d.candidates)

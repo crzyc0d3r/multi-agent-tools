@@ -45,6 +45,7 @@ def _candidates_json(d: Decision) -> str:
             "provider": s.endpoint.provider,
             "utility": round(s.utility, 6),
             "usd": str(s.usd),
+            "priced": s.priced,
             "p95_latency_ms": s.p95_latency_ms,
             "source": s.source,
             "quality": None if s.cell is None else float(s.cell.quality),

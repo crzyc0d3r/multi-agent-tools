@@ -20,6 +20,10 @@ from switchboard.router.errors import NoFeasibleModel
 from switchboard.router.policy import Policy
 from switchboard.router.types import Cell, Decision, Endpoint, RequestFeatures, Scored
 
+# How much dearer than the dearest priced candidate an unpriced one is assumed to
+# be. Above 1.0 so it also loses the tie-break, which sorts on cost.
+UNPRICED_PENALTY = Decimal("1.5")
+
 Classifier = Callable[[RequestFeatures], tuple[str, float, int]]
 CellLookup = Callable[[int, str, int], "Cell | None"]
 
@@ -113,14 +117,20 @@ def _log(x: float) -> float:
     return math.log(max(x, 1e-9))
 
 
-def estimate_usd(e: Endpoint, req: RequestFeatures, now: datetime) -> Decimal:
+def estimate_usd(e: Endpoint, req: RequestFeatures, now: datetime) -> Decimal | None:
     """Cost is a FUNCTION of (endpoint, prompt tokens, expected output, now).
 
     Estimated pre-dispatch because the xAI cliff reprices the whole request at a
     threshold -- you cannot discover that after the fact and still route on it.
+
+    Returns None when the endpoint has no CONFIRMED price. It does not return
+    zero: a price awaiting two-source corroboration is an unknown, and scoring an
+    unknown as free is how `auto:cheap` picks the most expensive model in the
+    catalog. Observed doing exactly that -- o3-pro won a classify_route request,
+    because 624 of 658 endpoints were unpriced and therefore all tied at $0.
     """
     if e.price is None:
-        return Decimal(0)
+        return None
     return cost_fn(
         e.price,
         prompt_tokens=req.prompt_tokens,
@@ -148,7 +158,15 @@ def score(
     """
     w = policy.weights_for(req.model)
     cells = [cell_of(e.id, task, difficulty) for e in cands]
-    usd = [estimate_usd(e, req, now) for e in cands]
+    raw_usd = [estimate_usd(e, req, now) for e in cands]
+
+    # An endpoint we cannot price is scored as the MOST expensive thing on the
+    # table, not the cheapest. We do not know that it is cheap, and the failure is
+    # asymmetric: assuming free routes cost-sensitive traffic straight at it,
+    # while assuming dear only costs us a model we could not price anyway.
+    known = [u for u in raw_usd if u is not None]
+    unpriced_cost = (max(known) * UNPRICED_PENALTY) if known else Decimal(1)
+    usd = [u if u is not None else unpriced_cost for u in raw_usd]
 
     # The min-n gate. Below it a cell exists but may not WIN: a lucky 5-item 0.99
     # is not evidence, and an argmax that believes it is makes the router worse
@@ -209,6 +227,7 @@ def score(
                 # evidence rather than as a weak measurement.
                 cell=cells[i] if i in eligible else None,
                 usd=usd[i],
+                priced=raw_usd[i] is not None,
                 p95_latency_ms=(cells[i].p95_latency_ms if cells[i] else None),
                 source=src,
             )
@@ -342,7 +361,9 @@ def route(
     # A per-request cost ceiling is a constraint, but it is applied AFTER scoring
     # so the log still shows what the router would have chosen without it.
     if req.max_usd is not None:
-        affordable = [s for s in scored if s.usd <= req.max_usd]
+        # An unpriced endpoint can never satisfy an explicit spend ceiling: the
+        # caller asked for a guarantee we are not in a position to give.
+        affordable = [s for s in scored if s.priced and s.usd <= req.max_usd]
         if not affordable:
             raise NoFeasibleModel(
                 "no feasible endpoint within max_usd",

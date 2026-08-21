@@ -141,6 +141,9 @@ class Scored:
     utility: float
     cell: Cell | None  # None == cold start, scored off the static tier table
     usd: Decimal
+    # False == no CONFIRMED price, so `usd` is a conservative worst-case stand-in
+    # rather than a measurement. Logged, so a decision can be read back honestly.
+    priced: bool
     p95_latency_ms: int | None
     source: str  # 'index' | 'static_tier'
 
