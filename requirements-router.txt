@@ -1,0 +1,10 @@
+# DATA PLANE only. No eval framework, no grader dependencies -- this container
+# faces callers and must not be able to execute a grader.
+#
+# Every pin below was RESOLVED against PyPI on 2026-08-21 and built, not guessed.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+psycopg[binary,pool]==3.3.4
+httpx==0.28.1
+pydantic==2.13.4
+numpy==2.5.2

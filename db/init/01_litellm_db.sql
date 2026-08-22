@@ -1,0 +1,13 @@
+-- Runs once, at initdb, BEFORE any service connects.
+--
+-- LiteLLM's `litellm-database` image runs a Prisma migration on startup that
+-- OWNS the schema of whatever database it is pointed at. Pointed at ours, it
+-- dropped every Switchboard table -- catalog, evidence, index, route_decision,
+-- and the migration ledger itself -- and replaced them with LiteLLM_* tables.
+-- Observed directly on 2026-08-21, not theorised.
+--
+-- Decision #2 says take the DATA, not the code. That has to extend to the
+-- schema: LiteLLM gets its own database in the same instance, so spend logs
+-- remain joinable across databases via FDW or a periodic copy, while Prisma can
+-- never again reach a Switchboard table.
+CREATE DATABASE litellm;
