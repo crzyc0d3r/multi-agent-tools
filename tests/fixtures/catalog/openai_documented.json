@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "id": "gpt-4o",
+      "object": "model",
+      "created": 1715367049,
+      "owned_by": "openai",
+      "shutdown_date": null
+    },
+    {
+      "id": "o3",
+      "object": "model",
+      "created": 1740000000,
+      "owned_by": "openai"
+    },
+    {
+      "id": "chatgpt-4o-latest",
+      "object": "model",
+      "created": 1720000000,
+      "owned_by": "system"
+    },
+    {
+      "id": "dall-e-3",
+      "object": "model",
+      "created": 1698785189,
+      "owned_by": "openai"
+    },
+    {
+      "id": "whisper-1",
+      "object": "model",
+      "created": 1677610602,
+      "owned_by": "openai"
+    }
+  ]
+}

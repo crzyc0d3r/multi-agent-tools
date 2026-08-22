@@ -20,6 +20,41 @@ not**. A 502 on the body after `x-switchboard-*` headers (or a new
 10  together                1 through 6 in one walk
 ```
 
+## First live slice
+
+Dispatch is wired. It still refuses a catalog-sized run. Provider keys were
+empty when this was written; these commands fail loudly until they are set.
+
+```bash
+# 1. Seed the handful of frozen test_case rows (idempotent)
+python -m switchboard.harness.seed_cases
+
+# 2. Register catalog rows with LiteLLM (POST /model/new). Needs
+#    LITELLM_MASTER_KEY and a running transport. --limit keeps the first pass small.
+python -m switchboard.catalog.litellm_register --limit 8
+
+# 3. First dispatch. 2 endpoints, seeded cases, k=3. Writes attempt rows.
+#    Host: set SWITCHBOARD_DSN and TRANSPORT_BASE_URL / TRANSPORT_API_KEY
+#    (Compose harness already sets those from LITELLM_EVAL_KEY).
+python -m switchboard.harness.run --kind smoke --limit 2 --k 3 --dispatch
+
+# same, inside the harness image:
+docker compose --profile control run --rm harness \
+  python -m switchboard.harness.run --kind smoke --limit 2 --k 3 --dispatch
+```
+
+Related, still not a sweep:
+
+```bash
+python -m switchboard.catalog.verify          # documented fixtures; --live if keys exist
+python -m switchboard.probes.compat --limit 8 --dry-run
+python -m switchboard.probes.runner --limit 2 --dry-run
+python -m switchboard.harness.smokes          # section 12 helpers; --live when ready
+```
+
+Do not pass `--allow-full` until the first slice has written `attempt` rows.
+A 60% run must not move the index.
+
 ## Run
 
 From the repo root, with `requirements-router.txt` installed (and
@@ -63,7 +98,9 @@ already produce a real choice on an empty index.
 
 ## Honest gaps
 
-- Dispatch is not implemented. `09` stops after `authorize()`.
+- Dispatch is wired but has not been run against a real provider. `09` still
+  stops after `authorize()`. `--dispatch` needs keys, a registered LiteLLM
+  model, and `--limit`.
 - `quality_floor` and `latency_budget_ms` are accepted on the request body and
   are not applied in `stages.py`. They are not demonstrated.
 - A 502 from transport does not echo `x-switchboard-*` headers (the error

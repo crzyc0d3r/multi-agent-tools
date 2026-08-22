@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "id": "claude-opus-5",
+      "display_name": "Claude Opus 5",
+      "max_input_tokens": 0,
+      "max_output_tokens": 32000,
+      "capabilities": {
+        "batch": true,
+        "effort": true,
+        "thinking": {
+          "types": {
+            "adaptive": true,
+            "enabled": true
+          }
+        },
+        "structured_outputs": true,
+        "image_input": true,
+        "pdf_input": true
+      }
+    },
+    {
+      "id": "claude-sonnet-4",
+      "display_name": "Claude Sonnet 4",
+      "max_input_tokens": 200000,
+      "max_output_tokens": 16000,
+      "capabilities": {
+        "batch": true,
+        "effort": false,
+        "thinking": {
+          "types": {
+            "adaptive": false,
+            "enabled": true
+          }
+        },
+        "structured_outputs": true,
+        "image_input": true,
+        "pdf_input": false
+      }
+    }
+  ]
+}

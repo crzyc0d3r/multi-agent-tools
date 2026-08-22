@@ -38,7 +38,9 @@ def main() -> None:
         print(f"\nbudget exceeded: {exc}")
         sys.exit(4)
 
-    print("\nauthorize() passed. dispatch is not wired -- that is the honest stop.")
+    print("\nauthorize() passed. this sample does not dispatch.")
+    print("first live slice (needs keys + registered LiteLLM models):")
+    print("  python -m switchboard.harness.run --kind smoke --limit 2 --k 3 --dispatch")
     print("same report, whole catalog, from the harness image:")
     print("  docker compose --profile control run --rm harness")
 

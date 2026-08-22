@@ -104,7 +104,8 @@ def main() -> None:
     except BudgetExceeded as exc:
         print(f"budget exceeded: {exc}")
         sys.exit(4)
-    print("authorize() passed. dispatch is not wired.")
+    print("authorize() passed. this walk does not dispatch.")
+    print("first slice: python -m switchboard.harness.run --kind smoke --limit 2 --k 3 --dispatch")
 
 
 if __name__ == "__main__":

@@ -201,8 +201,14 @@ def _corroboration_map(parsed: Iterable[ParsedEndpoint]) -> dict[tuple[str, str,
     return agree
 
 
-def sync(include_authenticated: bool = True) -> dict:
-    """One full catalog pass. Returns a summary rather than logging into the void."""
+def sync(include_authenticated: bool = True, *,
+         register_litellm: bool = True, register_limit: int | None = None) -> dict:
+    """One full catalog pass. Returns a summary rather than logging into the void.
+
+    LiteLLM registration is POST /model/new against TRANSPORT_BASE_URL (documented
+    for STORE_MODEL_IN_DB). A missing master key or a down transport is recorded
+    in stats['errors'], not swallowed. Completions stay 502 until that step lands.
+    """
     raws = fetch_all(include_authenticated=include_authenticated)
     stats = {"sources": {}, "endpoints": 0, "prices": {}, "errors": []}
 
@@ -250,10 +256,36 @@ def sync(include_authenticated: bool = True) -> dict:
         stats["prices"][result] = stats["prices"].get(result, 0) + 1
         stats["endpoints"] += 1
 
+    if register_litellm:
+        from switchboard.catalog.litellm_register import RegisterError, register_from_catalog
+        from switchboard.keys import present
+
+        if not present("LITELLM_MASTER_KEY"):
+            stats["errors"].append(
+                "litellm register skipped: LITELLM_MASTER_KEY is empty. "
+                "Completions 502 until models are registered: "
+                "python -m switchboard.catalog.litellm_register --limit 8"
+            )
+        else:
+            try:
+                stats["litellm"] = register_from_catalog(limit=register_limit)
+            except RegisterError as exc:
+                stats["errors"].append(f"litellm register: {exc}")
     return stats
 
 
 if __name__ == "__main__":
+    import argparse
     from pprint import pprint
 
-    pprint(sync())
+    ap = argparse.ArgumentParser(prog="switchboard.catalog.sync")
+    ap.add_argument("--skip-litellm", action="store_true",
+                    help="write Switchboard tables only; do not POST /model/new")
+    ap.add_argument("--register-limit", type=int, default=None,
+                    help="cap LiteLLM registrations (first slice)")
+    ap.add_argument("--no-authenticated", action="store_true",
+                    help="skip Anthropic/OpenAI even if keys exist")
+    args = ap.parse_args()
+    pprint(sync(include_authenticated=not args.no_authenticated,
+                register_litellm=not args.skip_litellm,
+                register_limit=args.register_limit))

@@ -250,6 +250,10 @@ def parse_anthropic(raw: RawCatalog) -> list[ParsedEndpoint]:
     doc placeholder, so ctx_in falls back rather than trusting a zero. Anthropic
     carries no pricing at all, so these rows never contribute a price -- they
     contribute CAPABILITIES, which is the richest of any provider.
+
+    `python -m switchboard.catalog.verify --live` snapshots a real payload when
+    the key exists. Until then, tests/fixtures/catalog/anthropic_documented.json
+    is the documented placeholder, not a live capture.
     """
     out = []
     for m in raw.payload.get("data", []):
@@ -294,6 +298,10 @@ def parse_openai(raw: RawCatalog) -> list[ParsedEndpoint]:
     /v1/models carries id, object, created, owned_by, shutdown_date and NO
     capability data whatsoever, so these rows exist only to DISCOVER model ids.
     Capabilities come from the vendored registry and the compat probe suite.
+
+    `python -m switchboard.catalog.verify --live` snapshots when the key exists.
+    tests/fixtures/catalog/openai_documented.json is the documented five-field
+    shape, not a live capture.
     """
     out = []
     for m in raw.payload.get("data", []):

@@ -69,26 +69,50 @@ def discover_new_models() -> dict:
            WHERE e.first_seen_at > now() - interval '1 day'
            ORDER BY e.id"""
     )
-    return {"new_endpoints": len(rows), "ids": [r["id"] for r in rows[:50]]}
+    ids = [r["id"] for r in rows[:50]]
+    out = {"new_endpoints": len(rows), "ids": ids}
+    if ids:
+        from switchboard.probes.compat import run as run_compat
+
+        try:
+            out["compat"] = run_compat(endpoint_ids=ids, limit=min(len(ids), 20))
+        except Exception as exc:  # noqa: BLE001
+            log.exception("compat probe on discovery failed")
+            out["compat"] = {"error": str(exc)}
+    return out
 
 
 def check_t0_coverage() -> dict:
-    """Door 4 enforcement.
+    """Door 4 enforcement: warn, then actually send a limited T0 slice.
 
     An endpoint routed before its baseline exists permanently forfeits the
     ability to say how fast it has drifted since -- the origin cannot be
     reconstructed from traffic a since-changed policy was already routing.
     """
+    import os
+
     from switchboard.probes.probe_set import endpoints_missing_t0
+    from switchboard.probes.runner import ProbeRefused, run_t0
 
     missing = endpoints_missing_t0()
-    if missing:
-        log.warning(
-            "%d enabled endpoints have no T0 baseline; drift rates for them will "
-            "have no start point. Run the probe harness before relying on drift.",
-            len(missing),
-        )
-    return {"missing_t0": len(missing)}
+    out: dict = {"missing_t0": len(missing)}
+    if not missing:
+        return out
+    log.warning(
+        "%d enabled endpoints have no T0 baseline; sending a limited T0 slice.",
+        len(missing),
+    )
+    limit = int(os.environ.get("T0_PROBE_LIMIT", "2"))
+    try:
+        out["t0_run"] = run_t0(limit=limit)
+    except ProbeRefused as exc:
+        log.error("T0 runner refused: %s", exc)
+        out["t0_run"] = {"error": str(exc)}
+    except Exception as exc:  # noqa: BLE001
+        log.exception("T0 runner failed")
+        out["t0_run"] = {"error": str(exc)}
+    out["missing_t0_after"] = len(endpoints_missing_t0())
+    return out
 
 
 def check_price_freshness() -> dict:
@@ -123,12 +147,23 @@ def rebuild_index() -> dict:
     return build(go_live=True)
 
 
+def probe_compat() -> dict:
+    """Scheduled surface check. Hard --limit so this is not a 658-endpoint POST storm."""
+    import os
+
+    from switchboard.probes.compat import run as run_compat
+
+    limit = int(os.environ.get("COMPAT_PROBE_LIMIT", "8"))
+    return run_compat(limit=limit)
+
+
 JOBS = [
     Job("roll_partitions", DAY, roll_partitions, critical=True),
     Job("sync_catalog", 6 * 3600, sync_catalog),
     Job("check_price_freshness", DAY, check_price_freshness),
     Job("discover_new_models", DAY, discover_new_models),
     Job("check_t0_coverage", DAY, check_t0_coverage),
+    Job("probe_compat", DAY, probe_compat),
     Job("prune_sessions", DAY, prune_sessions),
     Job("rebuild_index", 7 * DAY, rebuild_index),
 ]

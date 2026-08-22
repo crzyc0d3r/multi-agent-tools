@@ -38,7 +38,7 @@ live data contradicted the plan.
 |---|---|
 | **P0** skeleton and catalog | **built and running** |
 | **P2** index and router | **built and running** |
-| **P1** evidence | plan, cost pre-flight, caps, kill switch, graders, outcome attribution, the `samples_df()` to `attempt` writer, and the fit pipeline are built and tested. **Dispatch is not implemented and the live sweep has never run** -- it needs provider keys and real spend. |
+| **P1** evidence | plan, cost pre-flight, caps, kill switch, graders, outcome attribution, the `samples_df()` to `attempt` writer, the fit pipeline, and a first-slice `dispatch()` (inspect_ai or a direct transport POST) are built and tested. **The live sweep has never run** -- provider keys were empty when dispatch was wired, so `attempt` still has no real scored rows. |
 | **P3** proof and feedback | schema and harvest path only |
 | **P4** cascade and learned routing | cascade implemented and tested; the learned router needs 1,000-2,000 scored rows per domain that do not exist yet |
 | **P5** optional surfaces | not built |
@@ -72,7 +72,7 @@ tier table. That is the primary path. The index only *overrides* a cell once
                  providers
 
   CONTROL PLANE (profile: control, no published ports)
-    harness     plan -> pre-flight -> (dispatch not wired)
+    harness     plan -> pre-flight -> dispatch (first slice; live sweep unrun)
     scheduler   partitions, catalog, freshness, weekly fit
 ```
 
@@ -183,6 +183,19 @@ dispatched.
 python examples/00_offline_route.py
 python examples/10_together.py
 ```
+
+First live slice (needs Compose up, catalog synced, LiteLLM models registered, and
+at least one provider key). Does not move the index:
+
+```bash
+python -m switchboard.harness.seed_cases
+python -m switchboard.catalog.litellm_register --limit 8
+python -m switchboard.harness.run --kind smoke --limit 2 --k 3 --dispatch
+```
+
+See `examples/README.md` for the rest of the close-out commands. Provider keys
+were empty when this path was wired; a successful `--dispatch` that writes
+`attempt` rows is still outstanding.
 
 ## Talking to the router
 
@@ -407,8 +420,9 @@ docker compose --profile control run --rm harness \
 there is no deterministic eval available on current flagships, so every score
 needs repeats with intervals.
 
-`--dispatch` is accepted and then refused. A harness that appears to run and
-writes nothing is worse than one that raises. See [Not verified](#not-verified).
+`--dispatch` requires `--limit` unless `--allow-full`. The first slice is
+`--kind smoke --limit 2 --k 3 --dispatch`. A catalog-sized run is refused so a
+60% pass cannot move the index. See [Not verified](#not-verified).
 
 What a sweep would cost, from the harness's own pre-flight (658 endpoints, 5%
 smoke, k=3): **124,362 calls, $38.11**. The Batch API accounts for exactly half
@@ -466,7 +480,8 @@ unmatched insert is a hard error.
 | `sync_catalog` | 6 hours | poll, snapshot, reconcile |
 | `check_price_freshness` | daily | expiries within 30 days, unconfirmed, missing |
 | `discover_new_models` | daily | Anthropic dateless ids are pinned snapshots and never silently upgrade |
-| `check_t0_coverage` | daily | Door 4: endpoints with no origin |
+| `check_t0_coverage` | daily | Door 4: sends a limited T0 slice (`T0_PROBE_LIMIT`, default 2), not only a warning |
+| `probe_compat` | daily | advertised surfaces -> `compat_probe` + `provider.live_surfaces` (`COMPAT_PROBE_LIMIT`, default 8) |
 | `prune_sessions` | daily | expired `session_pin` rows |
 | `rebuild_index` | weekly | `fit.build(go_live=True)` |
 
@@ -485,6 +500,7 @@ there or in a secret manager -- never in the database.
 | `ROUTER_PORT` | `4000` | data-plane callers |
 | `TRANSPORT_PORT` | `4001` | LiteLLM; not the thing clients should hit |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / ... | empty | first-party catalog + dispatch |
+| `VERCEL_AI_GATEWAY_API_KEY` | empty | LiteLLM `vercel_ai_gateway/` completions; listing needs none |
 | `STORE_PROMPTS_IN_SPEND_LOGS` | `false` | Door 6; on, Postgres is a prompt lake |
 | `HARVEST_SAMPLE_RATE` | `0.02` | only `harvest_queue` holds production prompt text |
 | `COT_RETENTION_RAW` | `raw` | Door 5; open weights |

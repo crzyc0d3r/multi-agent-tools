@@ -19,5 +19,5 @@ RUN useradd -r -u 10002 harness && chown -R harness /app
 USER harness
 
 # Pre-flight only by default: prints what a sweep would cost and exits.
-# Dispatch is opt-in (--dispatch) and currently refuses; see run.py.
+# Dispatch is opt-in and requires --limit (first slice: --limit 2 --k 3).
 CMD ["python", "-m", "switchboard.harness.run", "--kind", "smoke"]

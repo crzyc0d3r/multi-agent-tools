@@ -5,13 +5,10 @@ before `dispatch` runs without a single provider call, because the expensive
 mistakes in this system all happen in the gap between deciding to run a sweep and
 finding out what it cost.
 
-DISPATCH IS NOT IMPLEMENTED. Wiring inspect_ai's solver to the transport and
-turning `samples_df()` into attempt rows needs provider keys and real spend to
-develop against, and neither was available. Everything around it -- the plan, the
-cost estimate, the caps, the kill switch, the quorum rule, the outcome
-attribution and the writer -- is built and tested. `plan_sweep` therefore runs
-end to end and prints what a sweep WOULD cost; `main` refuses to pretend it
-dispatched.
+`dispatch` is wired: seeded test_case rows, the eval virtual key, inspect_ai
+(when installed) or a direct POST to TRANSPORT_BASE_URL, then write_samples().
+It still refuses a catalog-sized run. First slice: `--kind smoke --limit 2 --k 3
+--dispatch`. A live sweep that moves the index has not run.
 """
 
 from __future__ import annotations
@@ -131,19 +128,19 @@ def preflight_report(sweep: SweepPlan) -> dict:
     }
 
 
-def dispatch(sweep: SweepPlan, run_id: str) -> None:
-    """NOT IMPLEMENTED -- see the module docstring.
+def dispatch(sweep: SweepPlan, run_id: str, *, allow_full: bool = False) -> dict:
+    """Call the transport and write attempt rows. Refuses a catalog-sized run.
 
-    Raising rather than silently no-oping is the point: a harness that appears to
-    run and writes nothing is far worse than one that refuses, because the index
-    would simply never move and nobody would know why.
+    Raising rather than silently no-oping is the point: a harness that appears
+    to run and writes nothing is far worse than one that refuses.
     """
-    raise NotImplementedError(
-        "inspect_ai dispatch is not wired up. Needs provider keys to develop "
-        "against. The plan, cost pre-flight, caps, outcome attribution and the "
-        "samples_df -> attempt writer are all built and tested; only the solver "
-        "that actually calls a provider is missing. See README 'Not verified'."
-    )
+    from switchboard.harness.dispatch import DispatchRefused, dispatch as _dispatch
+    from switchboard.keys import MissingKey
+
+    try:
+        return _dispatch(sweep, run_id, allow_full=allow_full)
+    except (DispatchRefused, MissingKey) as exc:
+        raise RuntimeError(str(exc)) from exc
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -153,8 +150,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--limit", type=int, default=None, help="cap the endpoint count")
     ap.add_argument("--dispatch", action="store_true",
-                    help="actually run the sweep (not implemented; see --help)")
+                    help="run the first slice (requires --limit unless --allow-full)")
+    ap.add_argument("--allow-full", action="store_true",
+                    help="permit a run larger than the first-slice cap; does not move a 60 percent index")
     args = ap.parse_args(argv)
+
+    if args.dispatch and args.limit is None and not args.allow_full:
+        log.error("refusing unbounded --dispatch. First slice: --kind smoke --limit 2 --k 3 --dispatch")
+        return 2
 
     # Daily smoke is ~5% of the grid: it catches silent behaviour changes without
     # paying for a full sweep.
@@ -173,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         return 4
 
     if not args.dispatch:
-        log.info("pre-flight only; pass --dispatch to run (not yet implemented)")
+        log.info("pre-flight only; pass --dispatch --limit 2 to run the first slice")
         return 0
 
     run_id = db.fetchone(
@@ -182,12 +185,13 @@ def main(argv: list[str] | None = None) -> int:
         (sweep.kind, report["calls"], report["usd_estimated"], settings.usd_cap_per_run),
     )["id"]
     try:
-        dispatch(sweep, run_id)
-    except NotImplementedError as exc:
+        result = dispatch(sweep, run_id, allow_full=args.allow_full)
+    except RuntimeError as exc:
         log.error("%s", exc)
         db.execute("UPDATE run SET finished_at = now(), killed_reason = %s WHERE id = %s",
-                   ("dispatch not implemented", run_id))
+                   (str(exc)[:500], run_id))
         return 5
+    print(json.dumps(result, indent=2, default=str))
     return 0
 
 
