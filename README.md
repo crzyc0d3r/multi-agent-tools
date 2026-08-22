@@ -30,7 +30,7 @@ live data contradicted the plan.
 - [Testing](#testing)
 - [Repository layout](#repository-layout)
 - [Design doors](#design-doors)
-- [Not verified](#not-verified)
+- [Implemented, not yet exercised live](#implemented-not-yet-exercised-live)
 
 ## Status
 
@@ -38,12 +38,15 @@ live data contradicted the plan.
 |---|---|
 | **P0** skeleton and catalog | **built and running** |
 | **P2** index and router | **built and running** |
-| **P1** evidence | plan, cost pre-flight, caps, kill switch, graders, outcome attribution, the `samples_df()` to `attempt` writer, the fit pipeline, and a first-slice `dispatch()` (inspect_ai or a direct transport POST) are built and tested. **The live sweep has never run** -- provider keys were empty when dispatch was wired, so `attempt` still has no real scored rows. |
+| **P1** evidence | **built; not yet exercised live.** Plan, pre-flight, caps, kill switch, graders, outcome attribution, the `samples_df()` to `attempt` writer, the fit pipeline, first-slice `dispatch()`, LiteLLM register, seed cases, catalog verify, the T0 runner, the compat-probe writer, and smokes are in the tree and unit-tested. Provider keys in `.env` are still empty, so there are no real `attempt` rows and **no cell reflects a real model's quality**. |
 | **P3** proof and feedback | schema and harvest path only |
 | **P4** cascade and learned routing | cascade implemented and tested; the learned router needs 1,000-2,000 scored rows per domain that do not exist yet |
 | **P5** optional surfaces | not built |
 
 P3-P5 are gated on production traffic and a completed sweep, not on effort.
+
+The first-slice paths exist. They have not been run against a provider. See
+[Implemented, not yet exercised live](#implemented-not-yet-exercised-live).
 
 With an empty index the router still routes correctly off the hand-written static
 tier table. That is the primary path. The index only *overrides* a cell once
@@ -422,7 +425,8 @@ needs repeats with intervals.
 
 `--dispatch` requires `--limit` unless `--allow-full`. The first slice is
 `--kind smoke --limit 2 --k 3 --dispatch`. A catalog-sized run is refused so a
-60% pass cannot move the index. See [Not verified](#not-verified).
+60% pass cannot move the index. See
+[Implemented, not yet exercised live](#implemented-not-yet-exercised-live).
 
 What a sweep would cost, from the harness's own pre-flight (658 endpoints, 5%
 smoke, k=3): **124,362 calls, $38.11**. The Batch API accounts for exactly half
@@ -601,25 +605,63 @@ Documented fully in [`DECISIONS.md`](DECISIONS.md). The short version:
 | 5 | raw traces on open weights, nothing on closed summaries | turning retention *off* later cannot un-collect; the reverse is free |
 | 6 | prompts off in spend logs; hash always; text only in `harvest_queue` | on, Postgres is immediately in scope for retention, encryption, DSARs |
 
-## Not verified
+## Implemented, not yet exercised live
 
-- **No live sweep has run, and dispatch is not implemented.** No provider keys
-  were available, so `attempt` holds only synthetic rows and no cell reflects a
-  real model's quality. `switchboard/harness/run.py` raises rather than
-  pretending.
-- **No probe has ever been sent, so no endpoint has a T0 baseline** (Door 4).
-  The probe set is sealed and the scheduler reports all 658 endpoints as missing
-  an origin; until that is filled, any drift figure would be a rate with no
-  start point.
-- **`compat_probe` and `endpoint.live_surfaces` have no writer.** Section 12's
-  surface-deprecation probe -- the one that would catch xAI retiring
-  `/v1/chat/completions` -- is schema only.
-- **The Anthropic and OpenAI catalog parsers are unverified** against a live
-  response -- written against documented shapes and marked as such in the source.
-- **Every `switchboard/harness/` module is unexercised against a real provider.**
-  The graders and the outcome taxonomy are unit-tested; they have never seen a
-  real 429, a real truncation, or a real refusal.
+The first-slice paths are in the tree. They have not been run against a
+provider. Provider keys in `.env` are still empty. **No cell reflects a real
+model's quality.**
+
+### What is built
+
+- First-slice `dispatch()` -- inspect_ai or a direct transport POST, refused
+  unless `--limit` is set (or `--allow-full`). A catalog-sized run cannot
+  move the index.
+- `python -m switchboard.harness.seed_cases` -- frozen `test_case` rows.
+- `python -m switchboard.catalog.litellm_register` -- POST `/model/new`.
+- `python -m switchboard.catalog.verify` -- documented fixtures; `--live`
+  snapshots a real payload when a key exists.
+- T0 runner (`python -m switchboard.probes.runner`) and compat-probe writer
+  (`python -m switchboard.probes.compat`) -- advertised surfaces into
+  `compat_probe` and `provider.live_surfaces`.
+- Section 12 helpers (`python -m switchboard.harness.smokes`).
+
+### What is still unrun
+
+- **No live sweep.** Keys were empty when dispatch was wired. `attempt` has no
+  real scored rows -- only synthetics from tests, if any.
+- **No T0 origin** (Door 4). The runner exists; no probe has been sent. The
+  scheduler still reports the catalog as missing an origin. A drift figure
+  now would be a rate with no start point.
+- **No `compat_probe` rows.** The writer exists; it has never POSTed a live
+  surface check, so `live_surfaces` is unpopulated.
+- **Anthropic and OpenAI catalog parsers** are written against documented
+  shapes and have never been checked against a live JSON payload.
+- **Graders and the outcome taxonomy** are unit-tested. They have never seen
+  a real 429, a real truncation, or a real refusal.
 - **Section 12's empirical checklist is mostly unrun.** Two items were settled:
   `halfvec(3072)` HNSW builds and `vector(3072)` does not (`ERROR: column cannot
   have more than 2000 dimensions`), and an unmatched partition insert is a hard
   error. The rest need keys.
+
+### How to run the first slice
+
+Needs Compose up, catalog synced, LiteLLM models registered, and at least one
+provider key. Does not move the index:
+
+```bash
+python -m switchboard.harness.seed_cases
+python -m switchboard.catalog.litellm_register --limit 8
+python -m switchboard.harness.run --kind smoke --limit 2 --k 3 --dispatch
+```
+
+Related, still not a sweep:
+
+```bash
+python -m switchboard.catalog.verify
+python -m switchboard.probes.compat --limit 8 --dry-run
+python -m switchboard.probes.runner --limit 2 --dry-run
+python -m switchboard.harness.smokes
+```
+
+Do not pass `--allow-full` until the first slice has written `attempt` rows.
+A 60% run must not move the index.
