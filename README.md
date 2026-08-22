@@ -19,6 +19,7 @@ live data contradicted the plan.
 - [How it is put together](#how-it-is-put-together)
 - [Prerequisites](#prerequisites)
 - [Quickstart](#quickstart)
+- [Examples](#examples)
 - [Talking to the router](#talking-to-the-router)
 - [How a request is routed](#how-a-request-is-routed)
 - [Catalog](#catalog)
@@ -168,6 +169,19 @@ Health, including whether the router is on a live fit or the static tier table:
 
 ```bash
 curl -s localhost:4000/health
+```
+
+## Examples
+
+[`examples/`](examples/README.md) is a walk through using the pieces together.
+`00` runs the same `route()` the server uses, offline. `10` is the live
+walkthrough: health, catalog, four auto modes, task shapes, the
+`route_decision` log, and a harness pre-flight that refuses to pretend it
+dispatched.
+
+```bash
+python examples/00_offline_route.py
+python examples/10_together.py
 ```
 
 ## Talking to the router
@@ -553,6 +567,7 @@ switchboard/
   scheduler/            partition roll-forward, tiered cadence, freshness checks
 vendor/                 LiteLLM model registry, pinned by commit SHA (MIT)
 tests/                  silent-failure cases; no DB, no network
+examples/               offline + live walkthroughs of the whole stack
 routing-plan.html       the plan this build implements
 DECISIONS.md            one-way doors and live contradictions
 ```
