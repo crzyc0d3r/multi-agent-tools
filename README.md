@@ -54,30 +54,9 @@ tier table. That is the primary path. The index only *overrides* a cell once
 
 ## How it is put together
 
-```
-                         callers
-                            |
-              +-------------v--------------+
-              |  router :4000  DATA PLANE  |
-              |  classify, filter, score   |
-              |  read-only index in memory |
-              +------+------------+--------+
-                     |            |
-                     |            +--> Postgres (switchboard)
-                     |                 catalog, index, route_decision
-                     v
-              +------+---------------------+
-              |  LiteLLM transport :4001   |
-              |  normalize, retry, spend   |
-              +------+---------------------+
-                     |
-                     v
-                 providers
+![Switchboard sends requests through the router and LiteLLM while the control plane maintains the index.](docs/architecture.svg)
 
-  CONTROL PLANE (profile: control, no published ports)
-    harness     plan -> pre-flight -> dispatch (first slice; live sweep unrun)
-    scheduler   partitions, catalog, freshness, weekly fit
-```
+The control profile publishes no ports. The harness supports a first dispatch slice. A live provider sweep remains unverified.
 
 Proxy is the interface. Docker is the packaging. The adapter lives inside the
 router, in front of LiteLLM. Putting LiteLLM *downstream* means the router
@@ -134,15 +113,16 @@ Bring up the data plane:
 docker compose up -d db migrate transport router
 ```
 
-Postgres publishes on `${POSTGRES_PORT:-5439}` because 5432 and 5433 were already
-claimed on the machine this was built on. A squatting listener answers first with
-"role does not exist" rather than a connection refusal.
+Compose publishes PostgreSQL on host port `5439` by default. If you change
+`POSTGRES_PORT`, use that same port in the connection string below.
 
-Populate the catalog. OpenRouter and Vercel are unauthenticated:
+To sync the catalog from the host, replace `YOUR_PASSWORD` with the URL-encoded
+database password from your local configuration. OpenRouter and Vercel catalog
+lookups do not require API keys.
 
 ```bash
-export SWITCHBOARD_DSN=postgresql://switchboard:<password>@localhost:5439/switchboard
-pip install -r requirements-router.txt
+export SWITCHBOARD_DSN='postgresql://switchboard:YOUR_PASSWORD@localhost:5439/switchboard'
+python -m pip install -r requirements-router.txt
 python -m switchboard.catalog.sync
 ```
 
@@ -366,7 +346,7 @@ The vendored registry is Decision #4: MIT, standalone, **3,165 entries**, pinned
 by commit. A rising conflict count is the signal that the SHA has gone stale.
 
 `cost_fn` is a function of `(endpoint, prompt tokens, expected output, now)`,
-not a cached $/token. Four non-flat shapes are live:
+not a cached cost per token. Four non-flat shapes are live:
 
 1. **Time-of-day** -- DeepSeek peak windows; `utc_start`/`utc_end` are HHMM
    integers and a window may wrap midnight (`1000 -> 100`).
@@ -403,9 +383,7 @@ the host holding provider keys with live money attached.
 
 ### Harness
 
-```
-plan -> pre-flight -> authorize -> dispatch -> write
-```
+![The evaluation harness checks cost and authorization before dispatching requests.](docs/evaluation.svg)
 
 Everything before `dispatch` runs without a single provider call. `plan_sweep`
 builds the grid; `preflight_report` prints what a sweep would cost; `authorize`
@@ -429,7 +407,7 @@ needs repeats with intervals.
 [Implemented, not yet exercised live](#implemented-not-yet-exercised-live).
 
 What a sweep would cost, from the harness's own pre-flight (658 endpoints, 5%
-smoke, k=3): **124,362 calls, $38.11**. The Batch API accounts for exactly half
+smoke, k=3): **124,362 calls, USD 38.11**. The Batch API accounts for exactly half
 of the untaken cost.
 
 ### Task types
@@ -557,7 +535,7 @@ Parents that must have partitions: `attempt`, `route_decision`, `prod_outcome`,
 ## Testing
 
 ```bash
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 python -m pytest tests/ -q
 ```
 

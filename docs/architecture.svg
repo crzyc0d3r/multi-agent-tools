@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="869" height="721" viewBox="0 0 869 721" role="img" aria-labelledby="title description">
+  <title id="title">Switchboard sends requests through the router and LiteLLM while the control plane maintains the index.</title>
+  <desc id="description">Callers → Router · 4000 Classify, filter and score Read the index in memory. Router · 4000 Classify, filter and score Read the index in memory → LiteLLM transport · 4001 Normalize, retry and track spend. LiteLLM transport · 4001 Normalize, retry and track spend → Providers. Router · 4000 Classify, filter and score Read the index in memory ↔ PostgreSQL · switchboard Catalog, index and decisions. Harness Plan, preflight and dispatch → PostgreSQL · switchboard Catalog, index and decisions. Scheduler Partitions, catalog, freshness and weekly fit → PostgreSQL · switchboard Catalog, index and decisions.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-clock" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M24 11v14l9 6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-filter" class="glyph"><path d="M4 7h40L29 25v13l-10 5V25ZM12 16h24"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+  </defs>
+  <rect x="1" y="1" width="867" height="719" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="322.5" y="220" width="337" height="325" rx="17"/>
+    <g class="gray"><path d="M484.5,68.24 C484.5,77.6 484.5,88.1 484.5,98.59" class="edge-bg"/><path d="M484.5,68.24 C484.5,77.6 484.5,88.1 484.5,98.59" class="edge"/><polygon class="arrow" points="488.1,98.54 484.5,108.84 480.89,98.54"/></g>
+    <g class="gray"><path d="M332.63,212.48 C327.14,214.91 321.74,217.42 316.5,220 285.91,235.05 254.34,254.96 227.1,273.73" class="edge-bg"/><path d="M332.63,212.48 C327.14,214.91 321.74,217.42 316.5,220 285.91,235.05 254.34,254.96 227.1,273.73" class="edge"/><polygon class="arrow" points="229.45,276.49 218.94,279.43 225.32,270.58"/></g>
+    <g class="gray"><path d="M151.5,381.37 C151.5,396.17 151.5,412.4 151.5,427.1" class="edge-bg"/><path d="M151.5,381.37 C151.5,396.17 151.5,412.4 151.5,427.1" class="edge"/><polygon class="arrow" points="155.1,426.95 151.5,437.25 147.89,426.95"/></g>
+    <g class="gray"><path d="M648.48,202.13 C654.81,207.38 660.55,213.3 665.5,220 738.26,318.41 711.42,471.1 687.88,556.06" class="edge-bg"/><path d="M648.48,202.13 C654.81,207.38 660.55,213.3 665.5,220 738.26,318.41 711.42,471.1 687.88,556.06" class="edge"/><polygon class="arrow" points="691.39,556.91 685.08,565.82 684.46,554.93"/><polygon class="arrow" points="646.66,205.27 640.49,196.27 650.93,199.46"/></g>
+    <g class="gray"><path d="M594.16,381.46 C611.68,393.7 627.85,408.46 639.5,426 664.76,464.04 671.15,515.61 671.55,555.79" class="edge-bg"/><path d="M594.16,381.46 C611.68,393.7 627.85,408.46 639.5,426 664.76,464.04 671.15,515.61 671.55,555.79" class="edge"/><polygon class="arrow" points="675.16,555.55 671.49,565.83 667.95,555.51"/></g>
+    <g class="gray"><path d="M547.48,525.37 C562.29,536.86 578.2,549.21 593.45,561.04" class="edge-bg"/><path d="M547.48,525.37 C562.29,536.86 578.2,549.21 593.45,561.04" class="edge"/><polygon class="arrow" points="595.37,557.97 601.3,567.13 590.95,563.66"/></g>
+    <rect fill="var(--cluster)" x="330.5" y="224" width="321" height="34" rx="8"/><text x="491" y="246.6" class="head">Control profile · no published ports</text>
+    <g class="ink"><rect class="node" x="411.5" y="0" width="146" height="68" rx="14"/><circle class="well" cx="442.5" cy="34" r="20"/><use xlink:href="#i-doc" transform="translate(429.3,20.8) scale(.55)"/><text x="505.5" y="40" class="main">Callers</text></g>
+    <g class="blue"><rect class="node" x="332" y="113" width="305" height="99" rx="14"/><circle class="well" cx="363" cy="162.5" r="20"/><use xlink:href="#i-filter" transform="translate(349.8,149.3) scale(.55)"/><text x="505.5" y="145.5" class="main">Router · 4000</text><text x="505.5" y="168.5" class="sub">Classify, filter and score</text><text x="505.5" y="191.5" class="sub">Read the index in memory</text></g>
+    <g class="violet"><rect class="node" x="0" y="282" width="303" height="99" rx="14"/><circle class="well" cx="31" cy="331.5" r="20"/><use xlink:href="#i-loop" transform="translate(17.8,318.3) scale(.55)"/><text x="172.5" y="314.5" class="main">LiteLLM transport · 4001</text><text x="172.5" y="337.5" class="sub">Normalize, retry and track</text><text x="172.5" y="360.5" class="sub">spend</text></g>
+    <g class="green"><rect class="node" x="72.5" y="441.5" width="158" height="68" rx="14"/><circle class="well" cx="103.5" cy="475.5" r="20"/><use xlink:href="#i-check" transform="translate(90.3,462.3) scale(.55)"/><text x="172.5" y="481.5" class="main">Providers</text></g>
+    <g class="green"><rect class="node" x="518" y="570" width="299" height="99" rx="14"/><circle class="well" cx="549" cy="619.5" r="20"/><use xlink:href="#i-db" transform="translate(535.8,606.3) scale(.55)"/><text x="688.5" y="602.5" class="main">PostgreSQL · switchboard</text><text x="688.5" y="625.5" class="sub">Catalog, index and</text><text x="688.5" y="648.5" class="sub">decisions</text></g>
+    <g class="ink"><rect class="node" x="366.5" y="282" width="236" height="99" rx="14"/><circle class="well" cx="397.5" cy="331.5" r="20"/><use xlink:href="#i-doc" transform="translate(384.3,318.3) scale(.55)"/><text x="505.5" y="314.5" class="main">Harness</text><text x="505.5" y="337.5" class="sub">Plan, preflight and</text><text x="505.5" y="360.5" class="sub">dispatch</text></g>
+    <g class="ink"><rect class="node" x="342.5" y="426" width="284" height="99" rx="14"/><circle class="well" cx="373.5" cy="475.5" r="20"/><use xlink:href="#i-clock" transform="translate(360.3,462.3) scale(.55)"/><text x="505.5" y="458.5" class="main">Scheduler</text><text x="505.5" y="481.5" class="sub">Partitions, catalog,</text><text x="505.5" y="504.5" class="sub">freshness and weekly fit</text></g>
+  </g>
+</svg>

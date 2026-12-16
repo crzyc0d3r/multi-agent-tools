@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="595" height="641" viewBox="0 0 595 641" role="img" aria-labelledby="title description">
+  <title id="title">The evaluation harness checks cost and authorization before dispatching requests.</title>
+  <desc id="description">Plan the evaluation grid → Estimate cost before dispatch. Estimate cost before dispatch → Within budget and enabled?. Within budget and enabled? → Stop before calling a provider (No). Within budget and enabled? → Dispatch authorized requests (Yes). Dispatch authorized requests → Write attempt records.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-pen" class="glyph"><path d="M6 42l3-13L35 3l10 10-26 26-13 3ZM28 10l10 10M9 29l10 10M26 43h17"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+    <g id="i-stop" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m17 17 14 14m0-14L17 31"/></g>
+  </defs>
+  <rect x="1" y="1" width="593" height="639" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M219,68.21 C219,78.26 219,89.55 219,100.5" class="edge-bg"/><path d="M219,68.21 C219,78.26 219,89.55 219,100.5" class="edge"/><polygon class="arrow" points="222.61,100.34 219,110.64 215.4,100.34"/></g>
+    <g class="gray"><path d="M219,191.29 C219,201.52 219,212.8 219,223.68" class="edge-bg"/><path d="M219,191.29 C219,201.52 219,212.8 219,223.68" class="edge"/><polygon class="arrow" points="222.61,223.39 219,233.69 215.4,223.39"/></g>
+    <g class="red"><path d="M197.44,314.44 C185.24,335.62 169.84,362.36 156.64,385.28" class="edge-bg"/><path d="M197.44,314.44 C185.24,335.62 169.84,362.36 156.64,385.28" class="edge"/><polygon class="arrow" points="159.8,387.02 151.53,394.14 153.55,383.42"/></g>
+    <g class="green"><path d="M263.79,314.44 C290.29,336.6 324.09,364.85 352.3,388.43" class="edge-bg"/><path d="M263.79,314.44 C290.29,336.6 324.09,364.85 352.3,388.43" class="edge"/><polygon class="arrow" points="354.6,385.66 360.19,395.03 349.97,391.19"/></g>
+    <g class="gray"><path d="M408,474.34 C408,484.55 408,495.75 408,506.44" class="edge-bg"/><path d="M408,474.34 C408,484.55 408,495.75 408,506.44" class="edge"/><polygon class="arrow" points="411.61,506.34 408,516.64 404.4,506.34"/></g>
+    <g class="ink"><rect class="node" x="77.5" y="0" width="283" height="68" rx="14"/><circle class="well" cx="108.5" cy="34" r="20"/><use xlink:href="#i-scale" transform="translate(95.3,20.8) scale(.55)"/><text x="240" y="40" class="main">Plan the evaluation grid</text></g>
+    <g class="green"><rect class="node" x="92" y="115" width="254" height="76" rx="14"/><circle class="well" cx="123" cy="153" r="20"/><use xlink:href="#i-bars" transform="translate(109.8,139.8) scale(.55)"/><text x="240" y="147.5" class="main">Estimate cost before</text><text x="240" y="170.5" class="main">dispatch</text></g>
+    <g class="amber"><rect class="node" x="99" y="238" width="240" height="76" rx="14"/><circle class="well" cx="130" cy="276" r="20"/><use xlink:href="#i-split" transform="translate(116.8,262.8) scale(.55)"/><text x="240" y="270.5" class="main">Within budget and</text><text x="240" y="293.5" class="main">enabled?</text></g>
+    <g class="red"><rect class="node" x="0" y="398" width="256" height="76" rx="14"/><circle class="well" cx="31" cy="436" r="20"/><use xlink:href="#i-stop" transform="translate(17.8,422.8) scale(.55)"/><text x="149" y="430.5" class="main">Stop before calling a</text><text x="149" y="453.5" class="main">provider</text></g>
+    <g class="violet"><rect class="node" x="283" y="398" width="250" height="76" rx="14"/><circle class="well" cx="314" cy="436" r="20"/><use xlink:href="#i-shield" transform="translate(300.8,422.8) scale(.55)"/><text x="429" y="430.5" class="main">Dispatch authorized</text><text x="429" y="453.5" class="main">requests</text></g>
+    <g class="green"><rect class="node" x="273.5" y="521" width="269" height="68" rx="14"/><circle class="well" cx="304.5" cy="555" r="20"/><use xlink:href="#i-pen" transform="translate(291.3,541.8) scale(.55)"/><text x="429" y="561" class="main">Write attempt records</text></g>
+    <g class="red"><rect class="pill" x="188.33" y="341" width="46" height="30" rx="10"/><text x="211.33" y="361.6" class="badge">No</text></g>
+    <g class="green"><rect class="pill" x="339.99" y="341" width="49" height="30" rx="10"/><text x="364.49" y="361.6" class="badge">Yes</text></g>
+  </g>
+</svg>
